@@ -2,7 +2,7 @@ import SwiftUI
 
 struct AppBackground: View {
     var body: some View {
-        Image("bgLight")
+        Image("bg")
             .resizable()
             .scaledToFill()
             .ignoresSafeArea()

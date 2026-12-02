@@ -27,7 +27,7 @@ struct OnboardingPageView: View {
         case .phoneMockup:
             Color.clear
                 .overlay(alignment: .top) {
-                    Image("phoneMockupLight")
+                    Image("phoneMockup")
                         .resizable()
                         .scaledToFit()
                         .frame(width: 367)

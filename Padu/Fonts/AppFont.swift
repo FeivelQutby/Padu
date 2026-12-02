@@ -31,7 +31,7 @@ enum AppFont {
     }
 }
 
-// Extension biar bisa dipanggil langsung: .font(.plusJakarta(16, .bold)) atau .font(.spaceGrotesk(16, .bold))
+// Extension biar bisa dipanggil langsung: .font(.plusJakarta(16, .bold))
 extension Font {
     static func plusJakarta(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
         AppFont.plusJakarta(size: size, weight: weight)

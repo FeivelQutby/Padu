@@ -88,34 +88,13 @@ struct OnboardingView: View {
     }
 
     private var nextButton: some View {
-        Button {
+        OnboardButton(title: isLastPage ? "Get started" : "Next", systemImage: "arrow.right") {
             if isLastPage {
                 onFinish()
             } else {
                 withAnimation { currentPage += 1 }
             }
-        } label: {
-            HStack(spacing: 10) {
-                Text(isLastPage ? "Get started" : "Next")
-                Image(systemName: "arrow.right")
-            }
-            .font(.plusJakarta(17, .bold))
-            .foregroundStyle(Color(red: 18 / 255, green: 35 / 255, blue: 12 / 255))
-            .frame(maxWidth: .infinity)
-            .frame(height: 54)
-            .background(
-                LinearGradient(
-                    colors: [
-                        Color(red: 204 / 255, green: 235 / 255, blue: 147 / 255),
-                        Color(red: 134 / 255, green: 191 / 255, blue: 85 / 255)
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                ),
-                in: .capsule
-            )
         }
-        .buttonStyle(.plain)
     }
 }
 

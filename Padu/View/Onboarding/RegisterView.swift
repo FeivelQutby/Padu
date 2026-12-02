@@ -1,0 +1,136 @@
+//
+//  RegisterView.swift
+//  Padu
+//
+//  Created by Feivel Qutby on 02/12/26.
+//
+
+import SwiftUI
+
+struct RegisterView: View {
+    var onBack: () -> Void
+    var onFinish: () -> Void
+
+    enum Step: Int {
+        case profile, income, walkthrough, signIn
+    }
+
+    @State private var step = Step.profile
+
+    // Data sementara, belum disimpan ke mana-mana
+    @State private var name = ""
+    @State private var role = PartnerRole.husband
+    @State private var income = 0
+
+    // Cuma profile dan income yang punya progress bar
+    private let progressSteps: [Step] = [.profile, .income]
+
+    private var canContinue: Bool {
+        switch step {
+        case .profile: !name.trimmingCharacters(in: .whitespaces).isEmpty
+        case .income: income > 0
+        case .walkthrough, .signIn: true
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 20) {
+            topBar
+
+            ScrollView {
+                stepContent
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 16)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollIndicators(.hidden)
+
+            bottomBar
+                .padding(.horizontal, 16)
+                .padding(.bottom, 2)
+        }
+        .padding(.top, 4)
+        .background {
+            AppBackground()
+        }
+    }
+
+    private var topBar: some View {
+        HStack(spacing: 12) {
+            Button(action: goBack) {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Color.paduText)
+                    .frame(width: 40, height: 40)
+                    .background(.white.opacity(0.8), in: .circle)
+                    .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Back")
+
+            if let index = progressSteps.firstIndex(of: step) {
+                HStack(spacing: 18) {
+                    ForEach(progressSteps.indices, id: \.self) { item in
+                        Capsule()
+                            .fill(item <= index ? Color.paduText : .white.opacity(0.6))
+                            .frame(height: 5)
+                    }
+                }
+                Text("\(index + 1)/\(progressSteps.count)")
+                    .font(.plusJakarta(12, .bold))
+                    .foregroundStyle(Color.paduText.opacity(0.62))
+            } else {
+                Spacer()
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    @ViewBuilder
+    private var stepContent: some View {
+        switch step {
+        case .profile:
+            ProfileStepView(name: $name, role: $role)
+        case .income:
+            IncomeStepView(income: $income)
+        case .walkthrough:
+            WalkthroughStepView()
+        case .signIn:
+            RegisterHeader(
+                title: Text("Sign in to Padu"),
+                subtitle: "So you and your partner can share records. We never post anything."
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var bottomBar: some View {
+        if step == .signIn {
+            SignInButtons(onSignIn: onFinish)
+        } else {
+            OnboardButton(
+                title: "Continue",
+                systemImage: step == .walkthrough ? "arrow.right" : "checkmark",
+                action: goForward
+            )
+            .disabled(!canContinue)
+        }
+    }
+
+    private func goForward() {
+        guard let next = Step(rawValue: step.rawValue + 1) else { return }
+        withAnimation { step = next }
+    }
+
+    private func goBack() {
+        guard let previous = Step(rawValue: step.rawValue - 1) else {
+            onBack()
+            return
+        }
+        withAnimation { step = previous }
+    }
+}
+
+#Preview {
+    RegisterView(onBack: {}, onFinish: {})
+}
