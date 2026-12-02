@@ -1,0 +1,11 @@
+# XcodeGen generated project
+*.xcodeproj
+*.xcworkspace
+
+# Xcode user & build data
+xcuserdata/
+DerivedData/
+build/
+
+# macOS
+.DS_Store
