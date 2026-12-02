@@ -14,6 +14,24 @@ targets:
     platform: iOS
     sources:
       - Padu
+    info:
+      path: Padu/Info.plist
+      properties:
+        UIAppFonts:
+          - PlusJakartaSans-ExtraLight.ttf
+          - PlusJakartaSans-ExtraLightItalic.ttf
+          - PlusJakartaSans-Light.ttf
+          - PlusJakartaSans-LightItalic.ttf
+          - PlusJakartaSans-Regular.ttf
+          - PlusJakartaSans-Italic.ttf
+          - PlusJakartaSans-Medium.ttf
+          - PlusJakartaSans-MediumItalic.ttf
+          - PlusJakartaSans-SemiBold.ttf
+          - PlusJakartaSans-SemiBoldItalic.ttf
+          - PlusJakartaSans-Bold.ttf
+          - PlusJakartaSans-BoldItalic.ttf
+          - PlusJakartaSans-ExtraBold.ttf
+          - PlusJakartaSans-ExtraBoldItalic.ttf
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
