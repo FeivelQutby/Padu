@@ -1,4 +1,8 @@
 name: Padu
+include:
+  - path: project.local.yml
+    relativePaths: false
+
 options:
   bundleIdPrefix: com.example
   deploymentTarget:
@@ -12,7 +16,8 @@ targets:
       - path: .
         excludes:
           - "*.xcodeproj"
-          - "project.yml"
+          - "project*.yml"
+          - "project*.example"
     settings:
       base:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
