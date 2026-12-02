@@ -11,13 +11,13 @@ struct MainTabView: View {
     var body: some View {
         TabView {
             Tab("Transaction", systemImage: "creditcard") {
-                ContentView()
+                TransactionView()
             }
             Tab("Recap", systemImage: "calendar") {
-                ContentView()
+                RecapView()
             }
             Tab("Manage", systemImage: "sun.max") {
-                ContentView()
+                ManageView()
             }
         }
     }
