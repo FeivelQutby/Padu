@@ -13,11 +13,7 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: .
-        excludes:
-          - "*.xcodeproj"
-          - "project*.yml"
-          - "project*.example"
+      - path: Padu
     settings:
       base:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
