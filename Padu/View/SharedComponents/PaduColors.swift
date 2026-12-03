@@ -18,4 +18,11 @@ extension Color {
     static let paduBlueSoft = Color(red: 220 / 255, green: 231 / 255, blue: 247 / 255)
     static let paduOrange = Color(red: 233 / 255, green: 168 / 255, blue: 100 / 255)
     static let paduOrangeSoft = Color(red: 247 / 255, green: 228 / 255, blue: 203 / 255)
+    static let paduBlueText = Color(red: 46 / 255, green: 78 / 255, blue: 150 / 255)
+    static let paduOrangeText = Color(red: 140 / 255, green: 90 / 255, blue: 40 / 255)
+    static let paduHeaderTop = Color(red: 35 / 255, green: 58 / 255, blue: 25 / 255)
+    static let paduHeaderMiddle = Color(red: 110 / 255, green: 129 / 255, blue: 64 / 255)
+    static let paduHeaderBottom = Color(red: 195 / 255, green: 211 / 255, blue: 111 / 255)
+    static let paduButtonDark = Color(red: 40 / 255, green: 62 / 255, blue: 32 / 255)
+    static let paduSurface = Color(red: 239 / 255, green: 240 / 255, blue: 233 / 255)
 }

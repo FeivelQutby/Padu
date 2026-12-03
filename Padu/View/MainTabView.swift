@@ -20,6 +20,7 @@ struct MainTabView: View {
                 ManageView()
             }
         }
+        .tint(.paduButtonDark)
     }
 }
 

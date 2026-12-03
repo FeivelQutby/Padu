@@ -12,7 +12,7 @@ struct RegisterView: View {
     var onFinish: () -> Void
 
     enum Step: Int {
-        case profile, income, walkthrough, signIn
+        case signIn, profile, income, walkthrough
     }
 
     @State private var step = Step.profile
@@ -106,7 +106,7 @@ struct RegisterView: View {
     @ViewBuilder
     private var bottomBar: some View {
         if step == .signIn {
-            SignInButtons(onSignIn: onFinish)
+            SignInButtons(onSignIn: goForward)
         } else {
             OnboardButton(
                 title: "Continue",
