@@ -30,7 +30,7 @@ struct MainTabView: View {
                          selected: "calendar.badge", unselected: "calendar")
             }
             Tab(value: Page.manage) {
-                ManageView()
+                ManageView(session: session)
             } label: {
                 tabLabel("Manage", page: .manage,
                          selected: "sun.max", unselected: "sun.min")

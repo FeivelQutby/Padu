@@ -31,13 +31,6 @@
 	<string>1</string>
 	<key>GIDClientID</key>
 	<string>1083745902092-3mfj557ojdvir1lbmqqkloni5vl79gef.apps.googleusercontent.com</string>
-			<string>com.example.padu</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>padu</string>
-			</array>
-		</dict>
-	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>PlusJakartaSans-ExtraLight.ttf</string>
