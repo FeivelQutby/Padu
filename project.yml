@@ -37,10 +37,16 @@ targets:
     info:
       path: Padu/Info.plist
       properties:
+        # Satu list saja: key yang dobel bakal saling timpa
         CFBundleURLTypes:
-          - CFBundleURLName: com.example.padu
+          # Link undangan pairing: padu://join/CODE
+          - CFBundleURLName: com.padu.Padu
             CFBundleURLSchemes:
               - padu
+          # Google Sign-In: REVERSED_CLIENT_ID dari GoogleService-Info.plist
+          - CFBundleURLName: GoogleSignIn
+            CFBundleURLSchemes:
+              - com.googleusercontent.apps.1083745902092-go7tnks0hkg93tof1vbfnc5pdd5lnjqr
         UIAppFonts:
           - PlusJakartaSans-ExtraLight.ttf
           - PlusJakartaSans-ExtraLightItalic.ttf
@@ -57,17 +63,14 @@ targets:
           - PlusJakartaSans-ExtraBold.ttf
           - PlusJakartaSans-ExtraBoldItalic.ttf
         # Google Sign-In: values come from GoogleService-Info.plist
-        GIDClientID: 1083745902092-3mfj557ojdvir1lbmqqkloni5vl79gef.apps.googleusercontent.com
-        CFBundleURLTypes:
-          - CFBundleURLName: GoogleSignIn
-            CFBundleURLSchemes:
-              - com.googleusercontent.apps.1083745902092-3mfj557ojdvir1lbmqqkloni5vl79gef
+        GIDClientID: 1083745902092-go7tnks0hkg93tof1vbfnc5pdd5lnjqr.apps.googleusercontent.com
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.padu # must match the Bundle ID registered in Firebase
+        PRODUCT_BUNDLE_IDENTIFIER: com.padu.Padu # must match the Bundle ID registered in Firebase
 
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+  

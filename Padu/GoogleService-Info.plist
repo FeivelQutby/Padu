@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>1083745902092-3mfj557ojdvir1lbmqqkloni5vl79gef.apps.googleusercontent.com</string>
+	<string>1083745902092-go7tnks0hkg93tof1vbfnc5pdd5lnjqr.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.1083745902092-3mfj557ojdvir1lbmqqkloni5vl79gef</string>
+	<string>com.googleusercontent.apps.1083745902092-go7tnks0hkg93tof1vbfnc5pdd5lnjqr</string>
 	<key>API_KEY</key>
 	<string>AIzaSyD3oWrFwJd6l9qXgInzk8kR4lWmToaQNcM</string>
 	<key>GCM_SENDER_ID</key>
@@ -13,22 +13,22 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.aliftitoshiddiqarrosyid.Padu</string>
+	<string>com.padu.Padu</string>
 	<key>PROJECT_ID</key>
 	<string>padu-9ad8e</string>
 	<key>STORAGE_BUCKET</key>
 	<string>padu-9ad8e.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
-	<false/>
+	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
-	<false/>
+	<false></false>
 	<key>IS_APPINVITE_ENABLED</key>
-	<true/>
+	<true></true>
 	<key>IS_GCM_ENABLED</key>
-	<true/>
+	<true></true>
 	<key>IS_SIGNIN_ENABLED</key>
-	<true/>
+	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:1083745902092:ios:bc8a7144e278bf915e5829</string>
+	<string>1:1083745902092:ios:0bae9f5d330e63db5e5829</string>
 </dict>
 </plist>
