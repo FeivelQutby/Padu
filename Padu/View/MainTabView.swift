@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct MainTabView: View {
+    let session: SessionStore
+
     var body: some View {
         TabView {
             Tab("Transaction", systemImage: "creditcard") {
@@ -17,7 +19,7 @@ struct MainTabView: View {
                 RecapView()
             }
             Tab("Manage", systemImage: "sun.max") {
-                ManageView()
+                ManageView(session: session)
             }
         }
         .tint(Color(.brand))
@@ -25,5 +27,5 @@ struct MainTabView: View {
 }
 
 #Preview {
-    MainTabView()
+    MainTabView(session: AppContainer.live().session)
 }

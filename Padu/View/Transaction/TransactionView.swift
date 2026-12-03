@@ -72,5 +72,5 @@ struct TransactionView: View {
 }
 
 #Preview {
-    MainTabView()
+    MainTabView(session: AppContainer.live().session)
 }

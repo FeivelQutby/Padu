@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct RegisterView: View {
+    let signIn: SocialSignInViewModel
     var onBack: () -> Void
     var onFinish: () -> Void
 
@@ -15,10 +16,25 @@ struct RegisterView: View {
         case signIn, profile, income, banks, walkthrough
     }
 
-    @State private var step = Step.signIn
+    @State private var step: Step
 
     // Data sementara, belum disimpan ke mana-mana
-    @State private var name = ""
+    @State private var name: String
+
+    /// - Parameter signedInUser: kalau sudah login (misalnya app ditutup di tengah register),
+    ///   langsung mulai dari langkah profile.
+    init(
+        signIn: SocialSignInViewModel,
+        signedInUser: AppUser?,
+        onBack: @escaping () -> Void,
+        onFinish: @escaping () -> Void
+    ) {
+        self.signIn = signIn
+        self.onBack = onBack
+        self.onFinish = onFinish
+        _step = State(initialValue: signedInUser == nil ? .signIn : .profile)
+        _name = State(initialValue: signedInUser?.displayName ?? "")
+    }
     @State private var role = PartnerRole.husband
     @State private var income = 0
     @State private var banks: Set<Bank> = []
@@ -110,7 +126,12 @@ struct RegisterView: View {
     @ViewBuilder
     private var bottomBar: some View {
         if step == .signIn {
-            SignInButtons(onSignIn: goForward)
+            SignInButtons(
+                isLoading: signIn.isLoading,
+                errorMessage: signIn.errorMessage,
+                onApple: { Task { didSignIn(await signIn.signInWithApple()) } },
+                onGoogle: { Task { didSignIn(await signIn.signInWithGoogle()) } }
+            )
         } else {
             OnboardButton(
                 title: "Continue",
@@ -119,6 +140,15 @@ struct RegisterView: View {
             )
             .disabled(!canContinue)
         }
+    }
+
+    // Lanjut ke profile cuma kalau login berhasil. Nama diisi otomatis dari akun Apple/Google.
+    private func didSignIn(_ user: AppUser?) {
+        guard let user else { return }
+        if name.trimmingCharacters(in: .whitespaces).isEmpty, let displayName = user.displayName {
+            name = displayName
+        }
+        goForward()
     }
 
     private func goForward() {
@@ -140,5 +170,10 @@ struct RegisterView: View {
 }
 
 #Preview {
-    RegisterView(onBack: {}, onFinish: {})
+    RegisterView(
+        signIn: AppContainer.live().makeSocialSignInViewModel(),
+        signedInUser: nil,
+        onBack: {},
+        onFinish: {}
+    )
 }

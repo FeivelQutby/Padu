@@ -7,9 +7,11 @@
 
 import SwiftUI
 
-// Tombol dummy, belum ada proses login sungguhan
 struct SignInButtons: View {
-    var onSignIn: () -> Void
+    var isLoading = false
+    var errorMessage: String?
+    var onApple: () -> Void
+    var onGoogle: () -> Void
 
     var body: some View {
         VStack(spacing: 12) {
@@ -17,16 +19,33 @@ struct SignInButtons: View {
                 "Continue with Apple",
                 icon: Image(systemName: "apple.logo"),
                 foreground: Color(.onBrand),
-                background: Color(.brand)
+                background: Color(.brand),
+                action: onApple
             )
-            
+
             button(
                 "Continue with Google",
-                // Nanti bisa diganti dengan Image(.googleLogo) kalau asetnya sudah ada
-                icon: Text("G").font(.plusJakarta(18, .bold)),
+                icon: Image(.googleLogo)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20),
                 foreground: Color(.brand),
-                stroke: Color(.brand)
+                stroke: Color(.brand),
+                action: onGoogle
             )
+
+            if isLoading {
+                ProgressView()
+                    .tint(Color(.brand))
+            }
+
+            if let errorMessage {
+                Text(errorMessage)
+                    .font(.plusJakarta(13, .medium))
+                    .foregroundStyle(Color(.error))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
+            }
 
             Text("By continuing you agree to the Terms and Privacy Policy.")
                 .font(.plusJakarta(13))
@@ -35,6 +54,7 @@ struct SignInButtons: View {
                 .padding(.top, 4)
                 .padding(.horizontal, 12)
         }
+        .disabled(isLoading)
     }
 
     private func button<Icon: View>(
@@ -42,9 +62,10 @@ struct SignInButtons: View {
         icon: Icon,
         foreground: Color,
         background: Color = .clear,
-        stroke: Color? = nil
+        stroke: Color? = nil,
+        action: @escaping () -> Void
     ) -> some View {
-        Button(action: onSignIn) {
+        Button(action: action) {
             HStack(spacing: 8) {
                 icon
                 Text(title)
@@ -61,12 +82,13 @@ struct SignInButtons: View {
                 }
             }
             .contentShape(.capsule)
+            .opacity(isLoading ? 0.6 : 1)
         }
         .buttonStyle(.plain)
     }
 }
 
 #Preview {
-    SignInButtons {}
+    SignInButtons(onApple: {}, onGoogle: {})
         .padding()
 }

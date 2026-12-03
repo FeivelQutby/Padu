@@ -8,12 +8,32 @@ options:
   deploymentTarget:
     iOS: "26.0"
 
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 13.2.0
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: 10.1.0
+
 targets:
   Padu:
     type: application
     platform: iOS
     sources:
-      - Padu
+      - Padu # GoogleService-Info.plist must be inside this folder
+    dependencies:
+      - package: Firebase
+        product: FirebaseCore
+      - package: Firebase
+        product: FirebaseAuth
+      - package: GoogleSignIn
+        product: GoogleSignIn
+    entitlements:
+      path: Padu/Padu.entitlements
+      properties:
+        com.apple.developer.applesignin:
+          - Default
     info:
       path: Padu/Info.plist
       properties:
@@ -32,9 +52,15 @@ targets:
           - PlusJakartaSans-BoldItalic.ttf
           - PlusJakartaSans-ExtraBold.ttf
           - PlusJakartaSans-ExtraBoldItalic.ttf
+        # Google Sign-In: values come from GoogleService-Info.plist
+        GIDClientID: 1083745902092-3mfj557ojdvir1lbmqqkloni5vl79gef.apps.googleusercontent.com
+        CFBundleURLTypes:
+          - CFBundleURLName: GoogleSignIn
+            CFBundleURLSchemes:
+              - com.googleusercontent.apps.1083745902092-3mfj557ojdvir1lbmqqkloni5vl79gef
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.padu
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.padu # must match the Bundle ID registered in Firebase

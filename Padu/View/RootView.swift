@@ -8,30 +8,62 @@
 import SwiftUI
 
 struct RootView: View {
+    let container: AppContainer
+
     @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
     @State private var showSplash = true
     @State private var showRegister = false
     @State private var showPairing = false
     @State private var pairing = PairingStore()
+    @State private var signIn: SocialSignInViewModel
+
+    init(container: AppContainer) {
+        self.container = container
+        _signIn = State(initialValue: container.makeSocialSignInViewModel())
+    }
+
+    private var session: SessionStore {
+        container.session
+    }
 
     var body: some View {
-        if showSplash {
+        content
+            // Cek apakah masih ada sesi login tersimpan di HP ini
+            .task {
+                await session.restore()
+            }
+            // Google Sign-In balik ke app lewat URL
+            .onOpenURL { url in
+                _ = container.googleSignIn.handle(url)
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if showSplash || session.state == .loading {
             SplashView {
                 withAnimation { showSplash = false }
             }
         } else if hasSeenOnboarding {
-            MainTabView()
-                // Muncul di atas tab utama begitu partner accept
-                .fullScreenCover(isPresented: .constant(pairing.status == .paired)) {
-                    PairedView(pairing: pairing, onGoHome: pairing.acknowledgePaired)
-                        .background(Color(.background))
-                }
+            if session.currentUser != nil {
+                MainTabView(session: session)
+                    // Muncul di atas tab utama begitu partner accept
+                    .fullScreenCover(isPresented: .constant(pairing.status == .paired)) {
+                        PairedView(pairing: pairing, onGoHome: pairing.acknowledgePaired)
+                            .background(Color(.background))
+                    }
+            } else {
+                // Sudah pernah onboarding tapi sedang logout: cukup login ulang
+                SignInView(signIn: signIn)
+            }
         } else if showPairing {
             PairingView(pairing: pairing) {
                 withAnimation { hasSeenOnboarding = true }
             }
         } else if showRegister {
             RegisterView(
+                signIn: signIn,
+                signedInUser: session.currentUser,
                 onBack: { withAnimation { showRegister = false } },
                 onFinish: { withAnimation { showPairing = true } }
             )
@@ -44,5 +76,5 @@ struct RootView: View {
 }
 
 #Preview {
-    RootView()
+    RootView(container: .live())
 }
