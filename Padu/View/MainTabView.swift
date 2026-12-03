@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct MainTabView: View {
+    let session: SessionStore
     private enum Page {
         case transaction, recap, manage
     }
@@ -29,7 +30,7 @@ struct MainTabView: View {
                          selected: "calendar.badge", unselected: "calendar")
             }
             Tab(value: Page.manage) {
-                ManageView()
+                ManageView(session: session)
             } label: {
                 tabLabel("Manage", page: .manage,
                          selected: "sun.max", unselected: "sun.min")
