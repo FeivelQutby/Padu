@@ -12,6 +12,7 @@ struct InvitePartnerView: View {
     let inviteLink: String
     var onClose: () -> Void
     var onShare: () -> Void
+    var onEnterCode: () -> Void
 
     @State private var isCopied = false
 
@@ -35,9 +36,7 @@ struct InvitePartnerView: View {
 
         } actions: {
             PairingButton(title: "Send invite", action: onShare)
-            PairingButton(title: "I have an invite code", kind: .secondary) {
-                // TODO: layar input kode undangan, desainnya belum ada
-            }
+            PairingButton(title: "I have an invite code", kind: .secondary, action: onEnterCode)
         }
     }
 
@@ -102,6 +101,6 @@ struct InvitePartnerView: View {
 }
 
 #Preview {
-    InvitePartnerView(inviteCode: "K7M2QX", inviteLink: "padu.app/join/K7M2QX", onClose: {}, onShare: {})
+    InvitePartnerView(inviteCode: "K7M2QX", inviteLink: "padu.app/join/K7M2QX", onClose: {}, onShare: {}, onEnterCode: {})
         .background(Color(.background))
 }

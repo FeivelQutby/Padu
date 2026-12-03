@@ -17,6 +17,10 @@ targets:
     info:
       path: Padu/Info.plist
       properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.padu
+            CFBundleURLSchemes:
+              - padu
         UIAppFonts:
           - PlusJakartaSans-ExtraLight.ttf
           - PlusJakartaSans-ExtraLightItalic.ttf
