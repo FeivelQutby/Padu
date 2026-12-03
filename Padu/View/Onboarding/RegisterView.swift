@@ -12,7 +12,7 @@ struct RegisterView: View {
     var onFinish: () -> Void
 
     enum Step: Int {
-        case signIn, profile, income, walkthrough
+        case signIn, profile, income, banks, walkthrough
     }
 
     @State private var step = Step.signIn
@@ -21,14 +21,16 @@ struct RegisterView: View {
     @State private var name = ""
     @State private var role = PartnerRole.husband
     @State private var income = 0
+    @State private var banks: Set<Bank> = []
 
-    // Cuma profile dan income yang punya progress bar
-    private let progressSteps: [Step] = [.profile, .income]
+    // Cuma profile, income, dan banks yang punya progress bar
+    private let progressSteps: [Step] = [.profile, .income, .banks]
 
     private var canContinue: Bool {
         switch step {
         case .profile: !name.trimmingCharacters(in: .whitespaces).isEmpty
         case .income: income > 0
+        case .banks: !banks.isEmpty
         case .walkthrough, .signIn: true
         }
     }
@@ -93,6 +95,8 @@ struct RegisterView: View {
             ProfileStepView(name: $name, role: $role)
         case .income:
             IncomeStepView(income: $income)
+        case .banks:
+            BankStepView(selectedBanks: $banks)
         case .walkthrough:
             WalkthroughStepView()
         case .signIn:
