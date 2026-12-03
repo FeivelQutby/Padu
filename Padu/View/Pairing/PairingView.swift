@@ -117,12 +117,7 @@ struct PairingView: View {
     }
 
     private func shareInvite() {
-        ShareSheet.present(items: ["Join me on Padu: https://\(pairing.inviteLink)"]) { completed in
-            // Pindah ke waiting cuma kalau benar-benar terkirim
-            if completed {
-                pairing.inviteSent()
-            }
-        }
+        ShareSheet.presentInvite(for: pairing)
     }
 }
 

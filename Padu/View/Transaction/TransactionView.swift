@@ -8,18 +8,42 @@
 import SwiftUI
 
 struct TransactionView: View {
+    let pairing: PairingStore
+
     private let records = TransactionRecord.samples
 
     var body: some View {
         ScrollView {
             VStack(spacing: 26) {
-                TransactionHeader(totalSpent: "Rp8.520.000", trend: "57% this month")
+                if pairing.isPaired {
+                    TransactionHeader(
+                        bankName: "Blu",
+                        totalSpent: "Rp520.000",
+                        trend: "57% this month",
+                        userName: pairing.userName
+                    )
+                } else {
+                    WaitingHeader(
+                        partnerName: pairing.partnerName,
+                        isInviteSent: pairing.status != .notInvited,
+                        onInvite: { ShareSheet.presentInvite(for: pairing) }
+                    )
+                }
 
+                // Belum ada yang bisa dicatat sebelum partner gabung
                 scanButton
+                    .disabled(!pairing.isPaired)
+                    .opacity(pairing.isPaired ? 1 : 0.4)
                     .padding(.horizontal, 16)
 
-                recentTransactions
-                    .padding(.horizontal, 16)
+                Group {
+                    if pairing.isPaired {
+                        recentExpenses
+                    } else {
+                        emptyExpenses
+                    }
+                }
+                .padding(.horizontal, 16)
             }
             .padding(.bottom, 16)
         }
@@ -46,20 +70,31 @@ struct TransactionView: View {
         .buttonStyle(.plain)
     }
 
-    private var recentTransactions: some View {
-        VStack(spacing: 14) {
+    private var emptyExpenses: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            sectionTitle("Recent Expenses")
+            EmptyExpensesCard(partnerName: pairing.partnerName)
+        }
+    }
+
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.plusJakarta(22, .bold))
+            .foregroundStyle(Color(ColorResource.label))
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var recentExpenses: some View {
+        VStack(spacing: 24) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Recent Transactions")
-                    .font(.plusJakarta(21, .bold))
-                    .foregroundStyle(Color(ColorResource.label))
-                    .accessibilityAddTraits(.isHeader)
+                sectionTitle("Recent Expenses")
 
                 Spacer()
 
                 Button("View All") {
                     // TODO: buka daftar lengkap
                 }
-                .font(.plusJakarta(15))
+                .font(.plusJakarta(16))
                 .foregroundStyle(Color(.labelSecondary))
                 .buttonStyle(.plain)
             }
@@ -72,5 +107,5 @@ struct TransactionView: View {
 }
 
 #Preview {
-    MainTabView(session: AppContainer.live().session)
+    MainTabView(session: AppContainer.live().session, pairing: PairingStore())
 }

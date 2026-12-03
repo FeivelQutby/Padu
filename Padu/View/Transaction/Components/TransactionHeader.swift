@@ -8,19 +8,21 @@
 import SwiftUI
 
 struct TransactionHeader: View {
+    let bankName: String
     let totalSpent: String
     let trend: String
+    let userName: String
 
     var body: some View {
         VStack(spacing: 0) {
-            Text("Spent this month")
-                .font(.plusJakarta(15))
+            Text("Spent this month with \(bankName)")
+                .font(.plusJakarta(16))
                 .foregroundStyle(Color(.onBrand).opacity(0.85))
-                .padding(.top, 132)
+                .padding(.top, 124)
 
             // Angkanya memudar di ujung kiri dan kanan
             Text(totalSpent)
-                .font(.plusJakarta(50))
+                .font(.plusJakarta(64))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .foregroundStyle(
@@ -30,38 +32,22 @@ struct TransactionHeader: View {
                         endPoint: .trailing
                     )
                 )
-                .padding(.top, 8)
-                .padding(.horizontal, 16)
+                .padding(.top, 6)
+                .padding(.horizontal, 40)
 
             trendPill
-                .padding(.top, 4)
+                .padding(.top, 2)
 
             Spacer(minLength: 0)
 
             BankCardStack()
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 461)
-        .background {
-            ZStack {
-                LinearGradient(
-                    colors: [
-                        Color(.brand),
-                        Color(.brand).mix(with: Color(.accentSoft), by: 0.45),
-                        Color(.accentSoft)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                DotPattern()
-            }
-        }
-        .clipShape(.rect(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
-        // Sambungan warna ke atas supaya nggak ada celah waktu layar ditarik ke bawah
-        .background(alignment: .top) {
-            Color(.brand)
-                .frame(height: 600)
-                .offset(y: -600)
+        .heroStyle(height: 463)
+        .overlay(alignment: .topTrailing) {
+            // Sementara inisial, ganti kalau foto profil sudah ada
+            PartnerAvatar(name: userName, role: .husband, size: 53)
+                .padding(.top, 64)
+                .padding(.trailing, 16)
         }
     }
 
@@ -83,6 +69,36 @@ struct TransactionHeader: View {
     }
 }
 
+extension View {
+    // Latar hijau bertitik dengan sudut bawah membulat, dipakai semua hero di Home
+    func heroStyle(height: CGFloat) -> some View {
+        self
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .background {
+                ZStack {
+                    LinearGradient(
+                        colors: [
+                            Color(.brand),
+                            Color(.brand).mix(with: Color(.accentSoft), by: 0.45),
+                            Color(.accentSoft)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    DotPattern()
+                }
+            }
+            .clipShape(.rect(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
+            // Sambungan warna ke atas supaya nggak ada celah waktu layar ditarik ke bawah
+            .background(alignment: .top) {
+                Color(.brand)
+                    .frame(height: 600)
+                    .offset(y: -600)
+            }
+    }
+}
+
 #Preview {
-    TransactionHeader(totalSpent: "Rp8.520.000", trend: "57% this month")
+    TransactionHeader(bankName: "Blu", totalSpent: "Rp520.000", trend: "57% this month", userName: "Dimas")
 }

@@ -11,6 +11,16 @@ import SwiftUI
 // jangan dibungkus .sheet SwiftUI supaya animasinya asli punya sistem
 @MainActor
 enum ShareSheet {
+    // Dipakai layar pairing dan hero Home
+    static func presentInvite(for pairing: PairingStore) {
+        present(items: ["Join me on Padu: https://\(pairing.inviteLink)"]) { completed in
+            // Pindah ke waiting cuma kalau benar-benar terkirim
+            if completed {
+                pairing.inviteSent()
+            }
+        }
+    }
+
     static func present(items: [Any], onComplete: @escaping (Bool) -> Void) {
         let scene = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }

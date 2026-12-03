@@ -58,7 +58,7 @@ struct RootView: View {
             }
         } else if hasSeenOnboarding {
             if session.currentUser != nil {
-                MainTabView(session: session)
+                MainTabView(session: session, pairing: pairing)
                     // Muncul di atas tab utama begitu partner accept
                     .fullScreenCover(isPresented: .constant(pairing.status == .paired)) {
                         PairedView(pairing: pairing, onGoHome: pairing.acknowledgePaired)
