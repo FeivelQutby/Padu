@@ -12,16 +12,9 @@ struct SplashView: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            HStack{
-                Circle()
-                    .frame(width: 84)
-                    .foregroundColor(Color(.husband))
-                    .offset(x:15)
-                Circle()
-                    .frame(width: 84)
-                    .foregroundColor(Color(.wife))
-                    .offset(x:-15)
-            }
+            Image("logo")
+                .resizable()
+                .frame(maxWidth: 284, maxHeight: 284)
             Text("Padu")
                 .font(.plusJakarta(64, .heavy))
                 .foregroundColor(Color(ColorResource.label))

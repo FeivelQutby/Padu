@@ -13,8 +13,20 @@ struct SignInButtons: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            button("Continue with Apple", foreground: Color(.onBrand), background: Color(ColorResource.label))
-            button("Continue with Google", foreground: Color(ColorResource.label), background: Color(.field))
+            button(
+                "Continue with Apple",
+                icon: Image(systemName: "apple.logo"),
+                foreground: Color(.onBrand),
+                background: Color(.brand)
+            )
+            
+            button(
+                "Continue with Google",
+                // Nanti bisa diganti dengan Image(.googleLogo) kalau asetnya sudah ada
+                icon: Text("G").font(.plusJakarta(18, .bold)),
+                foreground: Color(.brand),
+                stroke: Color(.brand)
+            )
 
             Text("By continuing you agree to the Terms and Privacy Policy.")
                 .font(.plusJakarta(13))
@@ -25,14 +37,30 @@ struct SignInButtons: View {
         }
     }
 
-    private func button(_ title: String, foreground: Color, background: Color) -> some View {
+    private func button<Icon: View>(
+        _ title: String,
+        icon: Icon,
+        foreground: Color,
+        background: Color = .clear,
+        stroke: Color? = nil
+    ) -> some View {
         Button(action: onSignIn) {
-            Text(title)
-                .font(.plusJakarta(16, .bold))
-                .foregroundStyle(foreground)
-                .frame(maxWidth: .infinity)
-                .frame(height: 54)
-                .background(background, in: .capsule)
+            HStack(spacing: 8) {
+                icon
+                Text(title)
+            }
+            .font(.plusJakarta(16, .bold))
+            .foregroundStyle(foreground)
+            .frame(maxWidth: .infinity)
+            .frame(height: 54)
+            .background(background, in: .capsule)
+            .overlay {
+                if let stroke {
+                    Capsule()
+                        .strokeBorder(stroke, lineWidth: 2)
+                }
+            }
+            .contentShape(.capsule)
         }
         .buttonStyle(.plain)
     }

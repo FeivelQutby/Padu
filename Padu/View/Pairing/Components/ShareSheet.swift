@@ -1,0 +1,42 @@
+//
+//  ShareSheet.swift
+//  Padu
+//
+//  Created by Feivel Qutby on 03/12/26.
+//
+
+import SwiftUI
+
+// Share sheet bawaan iOS ditampilkan langsung (kayak "More" di IG/TikTok),
+// jangan dibungkus .sheet SwiftUI supaya animasinya asli punya sistem
+@MainActor
+enum ShareSheet {
+    static func present(items: [Any], onComplete: @escaping (Bool) -> Void) {
+        let scene = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }
+
+        guard var presenter = scene?.keyWindow?.rootViewController else { return }
+
+        // Cari layar paling atas
+        while let next = presenter.presentedViewController {
+            presenter = next
+        }
+
+        // Hindari dobel kalau tombolnya ditap dua kali
+        guard !(presenter is UIActivityViewController) else { return }
+
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        controller.completionWithItemsHandler = { _, completed, _, _ in
+            onComplete(completed)
+        }
+
+        // Wajib di iPad, diabaikan di iPhone
+        controller.popoverPresentationController?.sourceView = presenter.view
+        controller.popoverPresentationController?.sourceRect = CGRect(
+            x: presenter.view.bounds.midX, y: presenter.view.bounds.maxY, width: 0, height: 0
+        )
+
+        presenter.present(controller, animated: true)
+    }
+}
