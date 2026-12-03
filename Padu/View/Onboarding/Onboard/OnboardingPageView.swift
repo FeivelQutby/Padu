@@ -10,8 +10,6 @@ import SwiftUI
 struct OnboardingPageView: View {
     let page: OnboardingPage
 
-    private let textPrimary = Color(red: 17 / 255, green: 17 / 255, blue: 17 / 255)
-    private let accentGreen = Color(red: 63 / 255, green: 125 / 255, blue: 44 / 255)
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -62,13 +60,13 @@ struct OnboardingPageView: View {
 
     private var text: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("\(page.titleStart)\(Text(page.titleHighlight).foregroundStyle(accentGreen))\(page.titleEnd)")
+            Text("\(page.titleStart)\(Text(page.titleHighlight).foregroundStyle(Color(.brand)))\(page.titleEnd)")
                 .font(.plusJakarta(32))
-                .foregroundStyle(textPrimary)
+                .foregroundStyle(Color(ColorResource.label))
 
             Text(page.description)
                 .font(.plusJakarta(14))
-                .foregroundStyle(textPrimary.opacity(0.62))
+                .foregroundStyle(Color(.labelSecondary))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)

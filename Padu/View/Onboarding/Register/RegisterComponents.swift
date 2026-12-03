@@ -16,12 +16,12 @@ struct RegisterHeader: View {
         VStack(alignment: .leading, spacing: 14) {
             title
                 .font(.plusJakarta(30))
-                .foregroundStyle(Color.paduText)
+                .foregroundStyle(Color(ColorResource.label))
                 .accessibilityAddTraits(.isHeader)
 
             Text(subtitle)
                 .font(.plusJakarta(13))
-                .foregroundStyle(Color.paduText.opacity(0.62))
+                .foregroundStyle(Color(.labelSecondary))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -36,12 +36,12 @@ extension View {
             .background {
                 // Shadow ditaruh di latarnya saja supaya isi kartu nggak ikut berbayang
                 RoundedRectangle(cornerRadius: 24)
-                    .fill(.white.opacity(0.55))
+                    .fill(Color(.surface).opacity(0.55))
                     .shadow(color: .black.opacity(0.06), radius: 12, y: 6)
             }
             .overlay {
                 RoundedRectangle(cornerRadius: 24)
-                    .strokeBorder(.white.opacity(0.8))
+                    .strokeBorder(Color(.surface).opacity(0.8))
             }
     }
 }

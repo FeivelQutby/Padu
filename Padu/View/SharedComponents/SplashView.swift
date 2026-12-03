@@ -15,20 +15,19 @@ struct SplashView: View {
             HStack{
                 Circle()
                     .frame(width: 84)
-                    .foregroundColor(Color(red: 110 / 255.0, green: 147 / 255.0, blue: 218 / 255.0))
+                    .foregroundColor(Color(.husband))
                     .offset(x:15)
                 Circle()
                     .frame(width: 84)
-                    .foregroundColor(Color(red: 232 / 255.0, green: 168 / 255.0, blue: 103 / 255.0))
+                    .foregroundColor(Color(.wife))
                     .offset(x:-15)
             }
             Text("Padu")
                 .font(.plusJakarta(64, .heavy))
-                .foregroundColor(Color(red: 17 / 255.0, green: 17 / 255.0, blue: 17 / 255.0))
+                .foregroundColor(Color(ColorResource.label))
             Text("Money, Together")
                 .font(.plusJakarta(16, .medium))
-                .foregroundColor(Color(red: 17 / 255.0, green: 17 / 255.0, blue: 17 / 255.0))
-                .opacity(0.62)
+                .foregroundColor(Color(.labelSecondary))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
@@ -36,7 +35,7 @@ struct SplashView: View {
         }
         .task {
             do {
-                try await Task.sleep(for: .seconds(2.5))
+                try await Task.sleep(for: .seconds(1.5))
                 onFinish()
             } catch {}
         }

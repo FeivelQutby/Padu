@@ -37,7 +37,7 @@ struct TransactionRow: View {
         HStack(spacing: 12) {
             Text(record.person.prefix(1))
                 .font(.plusJakarta(13, .bold))
-                .foregroundStyle(record.role == .husband ? Color.paduBlueText : Color.paduOrangeText)
+                .foregroundStyle(record.role == .husband ? Color(.husband) : Color(.wife))
                 .frame(width: 40, height: 40)
                 .background(record.role.softColor, in: .circle)
                 .accessibilityHidden(true)
@@ -45,10 +45,10 @@ struct TransactionRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(record.title)
                     .font(.plusJakarta(17, .semibold))
-                    .foregroundStyle(Color.paduText)
+                    .foregroundStyle(Color(ColorResource.label))
                 Text("\(record.date) · \(record.person) · \(record.category)")
                     .font(.plusJakarta(13))
-                    .foregroundStyle(Color.paduText.opacity(0.62))
+                    .foregroundStyle(Color(.labelSecondary))
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
             }
@@ -56,7 +56,7 @@ struct TransactionRow: View {
             
             Text(record.amount)
                 .font(.plusJakarta(16, .semibold))
-                .foregroundStyle(Color.paduText)
+                .foregroundStyle(Color(ColorResource.label))
         }
         .frame(minHeight: 52)
         .accessibilityElement(children: .combine)

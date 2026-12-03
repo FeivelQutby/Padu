@@ -21,16 +21,10 @@ struct OnboardButton: View {
                 Image(systemName: systemImage)
             }
             .font(.plusJakarta(17, .bold))
-            .foregroundStyle(Color(red: 18 / 255, green: 35 / 255, blue: 12 / 255))
+            .foregroundStyle(Color(.onBrand))
             .frame(maxWidth: .infinity)
             .frame(height: 54)
-            .background(
-                LinearGradient(
-                    colors: [.paduLime, .paduLimeDark],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                ),
-                in: .capsule
+            .background(Color(.brand),in: .capsule
             )
             .opacity(isEnabled ? 1 : 0.45)
         }

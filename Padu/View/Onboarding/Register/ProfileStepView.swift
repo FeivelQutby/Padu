@@ -15,11 +15,11 @@ enum PartnerRole: CaseIterable {
     }
 
     var color: Color {
-        self == .husband ? .paduBlue : .paduOrange
+        self == .husband ? Color(.husband) : Color(.wife)
     }
 
     var softColor: Color {
-        self == .husband ? .paduBlueSoft : .paduOrangeSoft
+        self == .husband ? Color(.husbandBg) : Color(.wifeBg)
     }
 }
 
@@ -32,7 +32,7 @@ struct ProfileStepView: View {
     var body: some View {
         VStack(spacing: 24) {
             RegisterHeader(
-                title: Text("Tell us \(Text("about you").foregroundStyle(Color.paduGreen))"),
+                title: Text("Tell us \(Text("about you").foregroundStyle(Color(.brand)))"),
                 subtitle: "Your partner sees this on every record you share."
             )
 
@@ -41,14 +41,14 @@ struct ProfileStepView: View {
 
                 TextField("Your name", text: $name)
                     .font(.plusJakarta(16, .bold))
-                    .foregroundStyle(Color.paduText)
-                    .tint(.paduGreen)
+                    .foregroundStyle(Color(ColorResource.label))
+                    .tint(Color(.brand))
                     .textContentType(.givenName)
                     .submitLabel(.done)
                     .focused($isNameFocused)
                     .padding(.horizontal, 20)
                     .frame(height: 52)
-                    .background(Color.paduField, in: .capsule)
+                    .background(Color(.field), in: .capsule)
 
                 label("You are the")
                     .padding(.top, 8)
@@ -61,7 +61,7 @@ struct ProfileStepView: View {
 
                 Text("Your role sets your color on records: blue or orange.")
                     .font(.plusJakarta(12))
-                    .foregroundStyle(Color.paduText.opacity(0.5))
+                    .foregroundStyle(Color(.labelSecondary))
                     .padding(.top, 4)
             }
             .registerCard()
@@ -73,7 +73,7 @@ struct ProfileStepView: View {
     private func label(_ text: String) -> some View {
         Text(text)
             .font(.plusJakarta(13, .semibold))
-            .foregroundStyle(Color.paduText.opacity(0.62))
+            .foregroundStyle(Color(.labelSecondary))
     }
 
     private func roleButton(_ option: PartnerRole) -> some View {
@@ -86,7 +86,7 @@ struct ProfileStepView: View {
                 HStack(alignment: .top) {
                     Text(option.title.prefix(1))
                         .font(.plusJakarta(15, .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color(.onBrand))
                         .frame(width: 36, height: 36)
                         .background(option.color, in: .circle)
 
@@ -95,13 +95,13 @@ struct ProfileStepView: View {
                     if isSelected {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 24))
-                            .foregroundStyle(.white, Color.paduText)
+                            .foregroundStyle(Color(.onBrand), Color(ColorResource.label))
                     }
                 }
 
                 Text(option.title)
                     .font(.plusJakarta(17, .bold))
-                    .foregroundStyle(Color.paduText)
+                    .foregroundStyle(Color(ColorResource.label))
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -109,7 +109,7 @@ struct ProfileStepView: View {
             .overlay {
                 if isSelected {
                     RoundedRectangle(cornerRadius: 18)
-                        .strokeBorder(Color.paduText, lineWidth: 2)
+                        .strokeBorder(Color(ColorResource.label), lineWidth: 2)
                 }
             }
         }

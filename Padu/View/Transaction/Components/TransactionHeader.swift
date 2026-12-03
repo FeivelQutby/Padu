@@ -15,7 +15,7 @@ struct TransactionHeader: View {
         VStack(spacing: 0) {
             Text("Spent this month")
                 .font(.plusJakarta(15))
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(Color(.onBrand).opacity(0.85))
                 .padding(.top, 132)
 
             // Angkanya memudar di ujung kiri dan kanan
@@ -25,7 +25,7 @@ struct TransactionHeader: View {
                 .minimumScaleFactor(0.5)
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [.white.opacity(0.65), .white, .white, .white.opacity(0.55)],
+                        colors: [Color(.onBrand).opacity(0.65), Color(.onBrand), Color(.onBrand), Color(.onBrand).opacity(0.55)],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
@@ -45,7 +45,11 @@ struct TransactionHeader: View {
         .background {
             ZStack {
                 LinearGradient(
-                    colors: [.paduHeaderTop, .paduHeaderMiddle, .paduHeaderBottom],
+                    colors: [
+                        Color(.brand),
+                        Color(.brand).mix(with: Color(.accentSoft), by: 0.45),
+                        Color(.accentSoft)
+                    ],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -55,7 +59,7 @@ struct TransactionHeader: View {
         .clipShape(.rect(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
         // Sambungan warna ke atas supaya nggak ada celah waktu layar ditarik ke bawah
         .background(alignment: .top) {
-            Color.paduHeaderTop
+            Color(.brand)
                 .frame(height: 600)
                 .offset(y: -600)
         }
@@ -67,13 +71,13 @@ struct TransactionHeader: View {
             Text(trend)
         }
         .font(.plusJakarta(14))
-        .foregroundStyle(.white.opacity(0.9))
+        .foregroundStyle(Color(.onBrand).opacity(0.9))
         .padding(.horizontal, 20)
         .frame(height: 35)
-        .background(.white.opacity(0.08), in: .capsule)
+        .background(Color(.onBrand).opacity(0.08), in: .capsule)
         .overlay {
             Capsule()
-                .strokeBorder(Color.paduHeaderTop.opacity(0.8))
+                .strokeBorder(Color(.brand).opacity(0.8))
         }
         .accessibilityElement(children: .combine)
     }

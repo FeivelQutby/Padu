@@ -13,12 +13,12 @@ struct SignInButtons: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            button("Continue with Apple", foreground: .white, background: .paduText)
-            button("Continue with Google", foreground: .paduText, background: .paduField)
+            button("Continue with Apple", foreground: Color(.onBrand), background: Color(ColorResource.label))
+            button("Continue with Google", foreground: Color(ColorResource.label), background: Color(.field))
 
             Text("By continuing you agree to the Terms and Privacy Policy.")
                 .font(.plusJakarta(13))
-                .foregroundStyle(Color.paduText.opacity(0.62))
+                .foregroundStyle(Color(.labelSecondary))
                 .multilineTextAlignment(.center)
                 .padding(.top, 4)
                 .padding(.horizontal, 12)

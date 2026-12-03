@@ -44,7 +44,7 @@ struct BankCardStack: View {
                 // 2. Keeps your subtle top-to-bottom white sheen
                 shape.fill(
                     LinearGradient(
-                        colors: [.white.opacity(0.6), .white.opacity(0.15)],
+                        colors: [Color(.surface).opacity(0.6), Color(.surface).opacity(0.15)],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -52,7 +52,7 @@ struct BankCardStack: View {
             }
             .overlay {
                 // 3. Keeps your crisp top border
-                shape.stroke(.white.opacity(0.9), lineWidth: 1)
+                shape.stroke(Color(.surface).opacity(0.9), lineWidth: 1)
             }
             .shadow(color: .black.opacity(0.08), radius: 6, y: -2)
     }
@@ -62,15 +62,15 @@ struct BankCardStack: View {
         HStack(spacing: 12) {
             Text("Banks you guys\nhave")
                 .font(.plusJakarta(16, .medium))
-                .foregroundStyle(Color.paduHeaderTop)
+                .foregroundStyle(Color(.brand))
 
             Spacer(minLength: 0)
 
             // Sementara pakai teks, ganti dengan Image kalau logo sudah masuk Assets
             HStack(spacing: 10) {
-                bankName("Jago", color: .paduText)
-                bankName("BCA", color: Color(red: 0, green: 86 / 255, blue: 166 / 255))
-                bankName("mandiri", color: Color(red: 0, green: 48 / 255, blue: 104 / 255))
+                bankName("Jago", color: Color(ColorResource.label))
+                bankName("BCA", color: Color(ColorResource.label))
+                bankName("mandiri", color: Color(ColorResource.label))
             }
         }
         .padding(.horizontal, 16)
@@ -85,5 +85,5 @@ struct BankCardStack: View {
 
 #Preview {
     BankCardStack()
-        .background(Color.paduHeaderBottom)
+        .background(Color(.accentSoft))
 }

@@ -25,7 +25,7 @@ struct TransactionView: View {
         }
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
-        .background(Color.paduSurface)
+        .background(Color(.background))
     }
 
     private var scanButton: some View {
@@ -38,10 +38,10 @@ struct TransactionView: View {
                 Text("Scan Receipt")
                     .font(.plusJakarta(17, .bold))
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(Color(.onBrand))
             .frame(maxWidth: .infinity)
             .frame(height: 54)
-            .background(Color.paduButtonDark, in: .capsule)
+            .background(Color(.brand), in: .capsule)
         }
         .buttonStyle(.plain)
     }
@@ -51,7 +51,7 @@ struct TransactionView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("Recent Transactions")
                     .font(.plusJakarta(21, .bold))
-                    .foregroundStyle(Color.paduText)
+                    .foregroundStyle(Color(ColorResource.label))
                     .accessibilityAddTraits(.isHeader)
 
                 Spacer()
@@ -60,7 +60,7 @@ struct TransactionView: View {
                     // TODO: buka daftar lengkap
                 }
                 .font(.plusJakarta(15))
-                .foregroundStyle(Color.paduText.opacity(0.62))
+                .foregroundStyle(Color(.labelSecondary))
                 .buttonStyle(.plain)
             }
 

@@ -13,8 +13,6 @@ struct OnboardingView: View {
     @State private var currentPage = 0
 
     private let pages = OnboardingPage.all
-    private let textPrimary = Color(red: 17 / 255, green: 17 / 255, blue: 17 / 255)
-    private let cream = Color(red: 245 / 255, green: 243 / 255, blue: 232 / 255)
 
     private var isLastPage: Bool {
         currentPage == pages.count - 1
@@ -57,10 +55,10 @@ struct OnboardingView: View {
     private var bottomFade: some View {
         LinearGradient(
             stops: [
-                .init(color: cream.opacity(0), location: 0),
-                .init(color: cream.opacity(0.88), location: 0.28),
-                .init(color: cream.opacity(0.95), location: 0.6),
-                .init(color: cream, location: 1)
+                .init(color: Color(.background).opacity(0), location: 0),
+                .init(color: Color(.background).opacity(0.88), location: 0.28),
+                .init(color: Color(.background).opacity(0.95), location: 0.6),
+                .init(color: Color(.background), location: 1)
             ],
             startPoint: .top,
             endPoint: .bottom
@@ -68,7 +66,7 @@ struct OnboardingView: View {
         .frame(height: 400)
         // Sambungan warna solid sampai ke bawah home indicator
         .overlay(alignment: .bottom) {
-            cream
+            Color(.background)
                 .frame(height: 100)
                 .offset(y: 100)
         }
@@ -78,7 +76,7 @@ struct OnboardingView: View {
         HStack(spacing: 5) {
             ForEach(pages) { page in
                 Capsule()
-                    .fill(textPrimary.opacity(page.id == currentPage ? 1 : 0.2))
+                    .fill(Color(ColorResource.label).opacity(page.id == currentPage ? 1 : 0.2))
                     .frame(width: page.id == currentPage ? 21 : 10, height: 4)
             }
         }
