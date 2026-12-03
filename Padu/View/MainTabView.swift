@@ -9,20 +9,44 @@ import SwiftUI
 
 struct MainTabView: View {
     let session: SessionStore
+    private enum Page {
+        case transaction, recap, manage
+    }
+
+    @State private var selection = Page.transaction
 
     var body: some View {
-        TabView {
-            Tab("Transaction", systemImage: "creditcard") {
+        TabView(selection: $selection) {
+            Tab(value: Page.transaction) {
                 TransactionView()
+            } label: {
+                tabLabel("Transaction", page: .transaction,
+                         selected: "creditcard.fill", unselected: "creditcard")
             }
-            Tab("Recap", systemImage: "calendar") {
+            Tab(value: Page.recap) {
                 RecapView()
+            } label: {
+                tabLabel("Recap", page: .recap,
+                         selected: "calendar.badge", unselected: "calendar")
             }
-            Tab("Manage", systemImage: "sun.max") {
-                ManageView(session: session)
+            Tab(value: Page.manage) {
+                ManageView()
+            } label: {
+                tabLabel("Manage", page: .manage,
+                         selected: "sun.max", unselected: "sun.min")
             }
         }
         .tint(Color(.brand))
+    }
+
+    private func tabLabel(_ title: String, page: Page, selected: String, unselected: String) -> some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(systemName: selection == page ? selected : unselected)
+                // Tab bar otomatis pakai versi .fill, ini mematikannya
+                .environment(\.symbolVariants, .none)
+        }
     }
 }
 

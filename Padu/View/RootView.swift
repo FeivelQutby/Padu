@@ -35,6 +35,10 @@ struct RootView: View {
             // Google Sign-In balik ke app lewat URL
             .onOpenURL { url in
                 _ = container.googleSignIn.handle(url)
+                // Kalau belum register, kodenya disimpan dulu dan dipakai begitu pairing muncul
+                if pairing.receive(url), hasSeenOnboarding, !showSplash {
+                    withAnimation { showPairing = true }
+                }
             }
     }
 
@@ -42,7 +46,15 @@ struct RootView: View {
     private var content: some View {
         if showSplash || session.state == .loading {
             SplashView {
-                withAnimation { showSplash = false }
+                withAnimation {
+                    // Selama belum paired, pairing dibuka lagi tiap app dijalankan
+                    showPairing = hasSeenOnboarding && !pairing.isPaired
+                    showSplash = false
+                }
+            }
+        } else if showPairing {
+            PairingView(pairing: pairing) {
+                withAnimation { showPairing = false }
             }
         } else if hasSeenOnboarding {
             if session.currentUser != nil {
@@ -65,7 +77,12 @@ struct RootView: View {
                 signIn: signIn,
                 signedInUser: session.currentUser,
                 onBack: { withAnimation { showRegister = false } },
-                onFinish: { withAnimation { showPairing = true } }
+                onFinish: {
+                    withAnimation {
+                        hasSeenOnboarding = true
+                        showPairing = true
+                    }
+                }
             )
         } else {
             OnboardingView {
