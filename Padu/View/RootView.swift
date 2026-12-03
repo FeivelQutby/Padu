@@ -15,6 +15,7 @@ struct RootView: View {
     @State private var showRegister = false
     @State private var showPairing = false
     @State private var pairing = PairingStore()
+    @State private var page = MainTabView.Page.transaction
     @State private var signIn: SocialSignInViewModel
 
     init(container: AppContainer) {
@@ -54,11 +55,15 @@ struct RootView: View {
             }
         } else if showPairing {
             PairingView(pairing: pairing) {
+                // Habis paired tujuannya Home, selain itu balik ke tab sebelumnya
+                if pairing.isPaired { page = .transaction }
                 withAnimation { showPairing = false }
             }
         } else if hasSeenOnboarding {
             if session.currentUser != nil {
-                MainTabView(session: session, pairing: pairing)
+                MainTabView(session: session, pairing: pairing, selection: $page) {
+                    withAnimation { showPairing = true }
+                }
                     // Muncul di atas tab utama begitu partner accept
                     .fullScreenCover(isPresented: .constant(pairing.status == .paired)) {
                         PairedView(pairing: pairing, onGoHome: pairing.acknowledgePaired)

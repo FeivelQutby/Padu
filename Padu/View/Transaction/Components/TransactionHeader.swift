@@ -12,6 +12,7 @@ struct TransactionHeader: View {
     let totalSpent: String
     let trend: String
     let userName: String
+    var userRole = PartnerRole.husband
 
     var body: some View {
         VStack(spacing: 0) {
@@ -45,7 +46,7 @@ struct TransactionHeader: View {
         .heroStyle(height: 463)
         .overlay(alignment: .topTrailing) {
             // Sementara inisial, ganti kalau foto profil sudah ada
-            PartnerAvatar(name: userName, role: .husband, size: 53)
+            PartnerAvatar(name: userName, role: userRole, size: 53)
                 .padding(.top, 64)
                 .padding(.trailing, 16)
         }

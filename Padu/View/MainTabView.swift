@@ -11,11 +11,13 @@ struct MainTabView: View {
     let session: SessionStore
     let pairing: PairingStore
 
-    private enum Page {
+    enum Page {
         case transaction, recap, manage
     }
 
-    @State private var selection = Page.transaction
+    // Disimpan di RootView supaya tab-nya nggak balik ke awal setelah layar pairing ditutup
+    @Binding var selection: Page
+    var onInvite: () -> Void
 
     var body: some View {
         TabView(selection: $selection) {
@@ -32,7 +34,7 @@ struct MainTabView: View {
                          selected: "calendar.badge", unselected: "calendar")
             }
             Tab(value: Page.manage) {
-                ManageView(session: session)
+                ManageView(session: session, pairing: pairing, onInvite: onInvite)
             } label: {
                 tabLabel("Manage", page: .manage,
                          selected: "sun.max", unselected: "sun.min")
@@ -53,5 +55,8 @@ struct MainTabView: View {
 }
 
 #Preview {
-    MainTabView(session: AppContainer.live().session, pairing: PairingStore())
+    @Previewable @State var page = MainTabView.Page.transaction
+
+    MainTabView(session: AppContainer.live().session, pairing: PairingStore(),
+                selection: $page, onInvite: {})
 }

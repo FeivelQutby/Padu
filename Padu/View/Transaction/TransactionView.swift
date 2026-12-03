@@ -20,7 +20,8 @@ struct TransactionView: View {
                         bankName: "Blu",
                         totalSpent: "Rp520.000",
                         trend: "57% this month",
-                        userName: pairing.userName
+                        userName: pairing.userName,
+                        userRole: pairing.userRole
                     )
                 } else {
                     WaitingHeader(
@@ -107,5 +108,5 @@ struct TransactionView: View {
 }
 
 #Preview {
-    MainTabView(session: AppContainer.live().session, pairing: PairingStore())
+    TransactionView(pairing: PairingStore())
 }

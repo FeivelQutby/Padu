@@ -41,8 +41,8 @@ struct PairedView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 HStack(spacing: 4) {
-                    PartnerAvatar(name: pairing.userName, role: .husband, size: 40)
-                    PartnerAvatar(name: pairing.partnerName, role: .wife, size: 40)
+                    PartnerAvatar(name: pairing.userName, role: pairing.userRole, size: 40)
+                    PartnerAvatar(name: pairing.partnerName, role: pairing.partnerRole, size: 40)
                 }
 
                 Text("Combined income")
@@ -58,8 +58,8 @@ struct PairedView: View {
 
             incomeBar
 
-            incomeRow(name: pairing.userName, amount: pairing.userIncome, role: .husband)
-            incomeRow(name: pairing.partnerName, amount: pairing.partnerIncome, role: .wife)
+            incomeRow(name: pairing.userName, amount: pairing.userIncome, role: pairing.userRole)
+            incomeRow(name: pairing.partnerName, amount: pairing.partnerIncome, role: pairing.partnerRole)
         }
         .padding(20)
         .overlay {
@@ -77,10 +77,10 @@ struct PairedView: View {
 
             HStack(spacing: spacing) {
                 Capsule()
-                    .fill(Color(.husband))
+                    .fill(pairing.userRole.color)
                     .frame(width: userWidth)
                 Capsule()
-                    .fill(Color(.wife))
+                    .fill(pairing.partnerRole.color)
             }
         }
         .frame(height: 10)
