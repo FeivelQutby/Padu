@@ -7,16 +7,17 @@
 
 import SwiftUI
 
-// Urutan case menentukan urutan chip di layar
+// Urutan case menentukan urutan tile di layar
 enum Bank: String, CaseIterable, Identifiable {
     case bca = "BCA"
     case mandiri = "Mandiri"
     case bni = "BNI"
     case bri = "BRI"
     case cimbNiaga = "CIMB Niaga"
+    case bsi = "BSI"
     case jago = "Jago"
-    case seaBank = "SeaBank"
     case blu = "blu"
+    case seaBank = "SeaBank"
     case goPay = "GoPay"
     case ovo = "OVO"
     case dana = "DANA"
@@ -24,48 +25,118 @@ enum Bank: String, CaseIterable, Identifiable {
     case linkAja = "LinkAja"
 
     var id: Self { self }
+
+    // nil artinya logonya belum ada di Assets, tile-nya pakai teks
+    var logoName: String? {
+        switch self {
+        case .bca: "BCAlogo"
+        case .mandiri: "Mandirilogo"
+        case .bni: "BNIlogo"
+        case .bri: "BRIlogo"
+        case .cimbNiaga: "CIMBlogo"
+        case .bsi: "BSIlogo"
+        case .jago: "Jagologo"
+        case .blu: "blulogo"
+        case .seaBank, .goPay, .ovo, .dana, .shopeePay, .linkAja: nil
+        }
+    }
+
+    // Yang punya logo dianggap populer dan tampil tanpa harus dicari
+    var isPopular: Bool {
+        logoName != nil
+    }
 }
 
 struct BankStepView: View {
     @Binding var selectedBanks: Set<Bank>
 
+    @State private var query = ""
+    @FocusState private var isSearchFocused: Bool
+
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
+
+    private var isSearching: Bool {
+        !query.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    private var visibleBanks: [Bank] {
+        if isSearching {
+            let keyword = query.trimmingCharacters(in: .whitespaces)
+            return Bank.allCases.filter { $0.rawValue.localizedCaseInsensitiveContains(keyword) }
+        }
+        // Bank di luar daftar populer tetap kelihatan kalau sudah dipilih
+        return Bank.allCases.filter { $0.isPopular || selectedBanks.contains($0) }
+    }
+
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(alignment: .leading, spacing: 24) {
             RegisterHeader(
                 title: Text("Which banks do you use?"),
-                subtitle: "Pick the banks and e-wallets you pay from. Padu uses this to match your receipts."
+                subtitle: "Padu uses this to match your receipts."
             )
 
             VStack(alignment: .leading, spacing: 14) {
-                Text("Banks and e-wallets")
-                    .font(.plusJakarta(13, .semibold))
-                    .foregroundStyle(Color(.labelSecondary))
+                HStack {
+                    Text(isSearching ? "Search results" : "Popular banks")
+                        .font(.plusJakarta(13, .semibold))
+                        .foregroundStyle(Color(ColorResource.label))
 
-                FlowLayout(spacing: 8) {
-                    ForEach(Bank.allCases) { bank in
-                        bankChip(bank)
+                    Spacer()
+
+                    Text("\(selectedBanks.count) selected")
+                        .font(.plusJakarta(13))
+                        .foregroundStyle(Color(.labelSecondary))
+                }
+
+                searchField
+
+                if visibleBanks.isEmpty {
+                    Text("No banks found")
+                        .font(.plusJakarta(13))
+                        .foregroundStyle(Color(.labelSecondary))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 24)
+                } else {
+                    LazyVGrid(columns: columns, spacing: 10) {
+                        ForEach(visibleBanks) { bank in
+                            bankTile(bank)
+                        }
                     }
                 }
             }
             .registerCard()
 
-            HStack(spacing: 12) {
-                Image(systemName: "lock")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color(ColorResource.label))
-                    .frame(width: 32, height: 32)
-                    .background(Color(.accentSoft), in: .circle)
-
-                Text("We never connect to your accounts. You can edit this anytime in Manage.")
-                    .font(.plusJakarta(12))
-                    .foregroundStyle(Color(.labelSecondary))
-            }
-            .registerCard()
+            Text("Can't find yours? Search above, or add it later in Manage.")
+                .font(.plusJakarta(13))
+                .foregroundStyle(Color(.labelSecondary))
         }
     }
 
-    private func bankChip(_ bank: Bank) -> some View {
+    private var searchField: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(Color(.labelSecondary))
+                .accessibilityHidden(true)
+
+            TextField("Search banks", text: $query)
+                .font(.plusJakarta(16))
+                .foregroundStyle(Color(ColorResource.label))
+                .tint(Color(.brand))
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .focused($isSearchFocused)
+        }
+        .padding(.horizontal, 18)
+        .frame(height: 46)
+        .background(Color(.field), in: .capsule)
+        .contentShape(.capsule)
+        .onTapGesture { isSearchFocused = true }
+    }
+
+    private func bankTile(_ bank: Bank) -> some View {
         let isSelected = selectedBanks.contains(bank)
+        let shape = RoundedRectangle(cornerRadius: 24)
 
         return Button {
             // Tap sekali untuk pilih, tap lagi untuk batal
@@ -75,66 +146,52 @@ struct BankStepView: View {
                 selectedBanks.insert(bank)
             }
         } label: {
-            Text(bank.rawValue)
-                .font(.plusJakarta(14, .semibold))
-                .foregroundStyle(isSelected ? Color(.brand) : Color(ColorResource.label))
-                .padding(.horizontal, 16)
-                .frame(height: 40)
-                .background(isSelected ? Color(.essential) : Color(.field), in: .capsule)
+            shape
+                .fill(isSelected ? Color(.essential) : Color(.surface).opacity(0.7))
+                .aspectRatio(1, contentMode: .fit)
                 .overlay {
+                    bankLogo(bank)
+                        .padding(.horizontal, 12)
+                }
+                .overlay {
+                    shape.strokeBorder(
+                        isSelected ? Color(.brand) : Color(.surface),
+                        lineWidth: isSelected ? 2 : 1
+                    )
+                }
+                .overlay(alignment: .topTrailing) {
                     if isSelected {
-                        Capsule()
-                            .strokeBorder(Color(.brand), lineWidth: 1.5)
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 16))
+                            .foregroundStyle(Color(.onBrand), Color(.brand))
+                            .padding(10)
                     }
                 }
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(bank.rawValue)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
-}
 
-// Menyusun view ke samping, pindah baris kalau sudah nggak muat
-private struct FlowLayout: Layout {
-    var spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let frames = frames(for: subviews, maxWidth: proposal.width ?? .infinity)
-        let width = frames.map(\.maxX).max() ?? 0
-        let height = frames.map(\.maxY).max() ?? 0
-        return CGSize(width: proposal.width ?? width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (subview, frame) in zip(subviews, frames(for: subviews, maxWidth: bounds.width)) {
-            subview.place(
-                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-                proposal: ProposedViewSize(frame.size)
-            )
-        }
-    }
-
-    private func frames(for subviews: Subviews, maxWidth: CGFloat) -> [CGRect] {
-        var origin = CGPoint.zero
-        var rowHeight: CGFloat = 0
-
-        return subviews.map { subview in
-            let size = subview.sizeThatFits(.unspecified)
-
-            if origin.x > 0, origin.x + size.width > maxWidth {
-                origin = CGPoint(x: 0, y: origin.y + rowHeight + spacing)
-                rowHeight = 0
-            }
-
-            let frame = CGRect(origin: origin, size: size)
-            origin.x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-            return frame
+    @ViewBuilder
+    private func bankLogo(_ bank: Bank) -> some View {
+        if let logoName = bank.logoName {
+            Image(logoName)
+                .resizable()
+                .scaledToFit()
+                .frame(maxHeight: 48)
+        } else {
+            Text(bank.rawValue)
+                .font(.plusJakarta(15, .bold))
+                .foregroundStyle(Color(ColorResource.label))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
     }
 }
 
 #Preview {
-    @Previewable @State var banks: Set<Bank> = [.bca, .goPay]
+    @Previewable @State var banks: Set<Bank> = [.bni, .bri]
 
     BankStepView(selectedBanks: $banks)
         .padding()

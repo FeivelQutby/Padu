@@ -25,7 +25,7 @@ struct PairedView: View {
                 .accessibilityHidden(true)
 
             PairingTitle(
-                title: "You and \(pairing.partnerName) are paired",
+                title: "You and \(pairing.pairedWithName) are paired",
                 subtitle: "Your records are now visible to each other."
             )
             .padding(.top, 28)
