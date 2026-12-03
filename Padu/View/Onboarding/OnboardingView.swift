@@ -86,7 +86,7 @@ struct OnboardingView: View {
     }
 
     private var nextButton: some View {
-        OnboardButton(title: isLastPage ? "Get started" : "Next", systemImage: "arrow.right") {
+        PrimaryButton(title: isLastPage ? "Get started" : "Next") {
             if isLastPage {
                 onFinish()
             } else {

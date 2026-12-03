@@ -133,9 +133,8 @@ struct RegisterView: View {
                 onGoogle: { Task { didSignIn(await signIn.signInWithGoogle()) } }
             )
         } else {
-            OnboardButton(
+            PrimaryButton(
                 title: "Continue",
-                systemImage: step == .walkthrough ? "arrow.right" : "checkmark",
                 action: goForward
             )
             .disabled(!canContinue)

@@ -7,19 +7,15 @@
 
 import SwiftUI
 
-struct OnboardButton: View {
+struct PrimaryButton: View {
     let title: String
-    let systemImage: String
     let action: () -> Void
 
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
-                Text(title)
-                Image(systemName: systemImage)
-            }
+            Text(title)
             .font(.plusJakarta(17, .bold))
             .foregroundStyle(Color(.onBrand))
             .frame(maxWidth: .infinity)
@@ -33,6 +29,6 @@ struct OnboardButton: View {
 }
 
 #Preview {
-    OnboardButton(title: "Continue", systemImage: "checkmark") {}
+    PrimaryButton(title: "Continue") {}
         .padding()
 }
