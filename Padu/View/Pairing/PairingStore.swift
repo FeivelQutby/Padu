@@ -27,7 +27,7 @@ final class PairingStore {
 
     private(set) var profile: UserProfile?
     private(set) var partnerProfile: UserProfile?
-    private var pair: Pair?
+    private(set) var pair: Pair?
 
     var pairedSince: Date? {
         pair?.isComplete == true ? pair?.pairedAt : nil
@@ -48,6 +48,17 @@ final class PairingStore {
     var userIncome: Int {
         get { profile?.incomeIdr ?? 0 }
         set { updateProfile { $0.incomeIdr = newValue } }
+    }
+
+    // Bank dan e-wallet yang dipilih waktu register
+    var userBanks: [String] {
+        profile?.banks ?? []
+    }
+
+    // Toggle "Partner payments" di Manage
+    var notifiesPartnerPayments: Bool {
+        get { profile?.notifyPartnerPayments ?? true }
+        set { updateProfile { $0.notifyPartnerPayments = newValue } }
     }
 
     // MARK: Partner
@@ -94,14 +105,25 @@ final class PairingStore {
     // true kalau user yang gabung ke undangan partnernya
     private(set) var isInvitee = false
 
-    // MARK: Tanggal recap (belum lewat backend, masih lokal)
+    // MARK: Tanggal recap (disimpan di pair, jadi sama di dua HP)
 
     // Tanggal recap yang sudah disepakati, awalnya akhir bulan ini
-    private(set) var recapDate = Calendar.current.dateInterval(of: .month, for: .now)?
-        .end.addingTimeInterval(-1) ?? .now
-    // Usulan yang masih menunggu jawaban partner
-    private(set) var proposedRecapDate: Date?
-    private var recapTask: Task<Void, Never>?
+    var recapDate: Date {
+        pair?.recapDate ?? Calendar.current.dateInterval(of: .month, for: .now)?
+            .end.addingTimeInterval(-1) ?? .now
+    }
+
+    // Usulan yang masih menunggu jawaban
+    var proposedRecapDate: Date? {
+        pair?.proposedRecapDate
+    }
+
+    // true kalau usulannya dari user sendiri (tinggal menunggu partner)
+    var isRecapProposedByMe: Bool {
+        pair?.recapProposedBy != nil && pair?.recapProposedBy == userId
+    }
+
+    private var isResolvingRecap = false
 
     // MARK: Backend
 
@@ -168,6 +190,7 @@ final class PairingStore {
         updated.name = draft.name
         updated.role = draft.role
         updated.incomeIdr = draft.incomeIdr
+        updated.banks = draft.banks
         profile = updated
         try? await service.saveProfile(updated, inviteCode: ownInviteCode)
     }
@@ -251,20 +274,27 @@ final class PairingStore {
 
     // MARK: - Tanggal recap
 
-    func proposeRecapDate(_ date: Date) {
-        guard !Calendar.current.isDate(date, inSameDayAs: recapDate) else { return }
-        withAnimation { proposedRecapDate = date }
+    /// Usulkan tanggal recap baru. Berlaku kalau partner setuju, atau setelah 3 hari tanpa jawaban.
+    func proposeRecapDate(_ date: Date) async throws {
+        guard let userId, let pair, pair.isComplete else { return }
+        let day = Calendar.current.startOfDay(for: date)
+        guard !Calendar.current.isDate(day, inSameDayAs: recapDate) else { return }
+        try await service.proposeRecapDate(day, pairId: pair.id, userId: userId)
+    }
 
-        // Pura-pura partnernya setuju setelah beberapa detik (belum lewat backend)
-        recapTask?.cancel()
-        recapTask = Task {
-            do {
-                try await Task.sleep(for: .seconds(10))
-                withAnimation {
-                    recapDate = date
-                    proposedRecapDate = nil
-                }
-            } catch {}
+    /// Jawaban partner atas usulan tanggal recap
+    func respondToRecapProposal(accept: Bool) async throws {
+        guard let pair, pair.proposedRecapDate != nil else { return }
+        try await service.resolveRecapProposal(pairId: pair.id, accept: accept)
+    }
+
+    // Usulan yang nggak dijawab 3 hari otomatis berlaku. Dicek tiap data pair berubah.
+    private func applyExpiredRecapProposal() {
+        guard let pair, pair.isRecapProposalExpired, !isResolvingRecap else { return }
+        isResolvingRecap = true
+        Task {
+            try? await service.resolveRecapProposal(pairId: pair.id, accept: true)
+            isResolvingRecap = false
         }
     }
 
@@ -364,6 +394,7 @@ final class PairingStore {
         self.pair = pair
         listenToPartner(partnerId: userId.flatMap { pair.partnerId(of: $0) })
         updateStatus()
+        applyExpiredRecapProposal()
         isLoaded = true
     }
 
@@ -422,12 +453,10 @@ final class PairingStore {
     }
 
     private func clearData() {
-        recapTask?.cancel()
         profile = nil
         partnerProfile = nil
         pair = nil
         pendingInvite = nil
-        proposedRecapDate = nil
         linkCode = nil
         isInvitee = false
         isLoaded = false

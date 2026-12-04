@@ -17,10 +17,12 @@ service cloud.firestore {
     }
 
     function validProfile(data) {
-      return data.keys().hasOnly(['name', 'role', 'incomeIdr', 'pairId', 'updatedAt'])
+      return data.keys().hasOnly(['name', 'role', 'incomeIdr', 'pairId', 'banks', 'notifyPartnerPayments', 'updatedAt'])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 60
         && data.role in ['husband', 'wife']
-        && data.incomeIdr is int && data.incomeIdr >= 0;
+        && data.incomeIdr is int && data.incomeIdr >= 0
+        && data.get('banks', []) is list && data.get('banks', []).size() <= 20
+        && data.get('notifyPartnerPayments', true) is bool;
     }
 
     // ---------------------------------------------------------------- profiles
@@ -62,7 +64,7 @@ service cloud.firestore {
         && request.resource.data.inviteCode is string
         && getAfter(codePath(request.resource.data.inviteCode)).data.pairId == pairId;
 
-      allow update: if signedIn() && (isJoining() || isMarkingShared());
+      allow update: if signedIn() && (isJoining() || isMarkingShared() || isChangingRecapDate());
 
       // Either member can dissolve the pair (unpair).
       allow delete: if signedIn() && me() in resource.data.memberIds;
@@ -81,6 +83,74 @@ service cloud.firestore {
         return me() in resource.data.memberIds
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inviteSharedAt']);
       }
+
+      // Recap date: one partner proposes, the other agrees or declines.
+      // A proposal also takes effect after 3 days without a reply.
+      function isChangingRecapDate() {
+        return resource.data.memberIds.size() == 2
+          && me() in resource.data.memberIds
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['recapDate', 'proposedRecapDate', 'recapProposedBy', 'recapProposedAt'])
+          && (isProposingRecap() || isResolvingRecap());
+      }
+
+      function isProposingRecap() {
+        let d = request.resource.data;
+        return d.proposedRecapDate is timestamp
+          && d.recapProposedBy == me()
+          && d.recapProposedAt == request.time
+          && d.get('recapDate', null) == resource.data.get('recapDate', null);
+      }
+
+      function isResolvingRecap() {
+        let d = request.resource.data;
+        let old = resource.data;
+        return old.get('proposedRecapDate', null) != null
+          && d.get('proposedRecapDate', null) == null
+          && d.get('recapProposedBy', null) == null
+          && d.get('recapProposedAt', null) == null
+          && (
+            // Declined: the agreed date stays the same
+            d.get('recapDate', null) == old.get('recapDate', null)
+            // Agreed: by the partner, or by anyone once the 3 days have passed
+            || (d.get('recapDate', null) == old.proposedRecapDate
+                && (old.recapProposedBy != me()
+                    || request.time > old.recapProposedAt + duration.value(3, 'd')))
+          );
+      }
+    }
+
+    // ---------------------------------------------------------------- transactions
+    // Shared expense records. Only the two partners of the pair can read or edit them.
+    function validTransaction(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 120
+        && data.amountIdr is int
+        && data.date is timestamp
+        && data.category in ['Essential', 'Secondary', 'Wants', 'Unexpected']
+        && data.note is string && data.note.size() <= 500
+        && data.hasPhoto is bool;
+    }
+
+    match /transactions/{recordId} {
+      allow read: if signedIn() && me() in resource.data.memberIds;
+
+      // The author must be a member, and memberIds must be exactly the pair's members.
+      allow create: if signedIn()
+        && request.resource.data.authorId == me()
+        && request.resource.data.memberIds == get(pairPath(request.resource.data.pairId)).data.memberIds
+        && me() in request.resource.data.memberIds
+        && request.resource.data.personName is string
+        && request.resource.data.role in ['husband', 'wife']
+        && validTransaction(request.resource.data);
+
+      // Either partner may correct the details, but not who recorded it or which pair it belongs to.
+      allow update: if signedIn()
+        && me() in resource.data.memberIds
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['title', 'amountIdr', 'date', 'category', 'note', 'hasPhoto', 'updatedAt'])
+        && validTransaction(request.resource.data);
+
+      allow delete: if signedIn() && resource.data.authorId == me();
     }
 
     // ---------------------------------------------------------------- inviteCodes

@@ -14,13 +14,14 @@ enum ShareSheet {
     // Dipakai layar pairing dan hero Home
     static func presentInvite(for pairing: PairingStore) {
         // Kode undangan masih dibuat di server
-        guard pairing.isInviteReady else { return }
-        let message = """
-            Join me on Padu so we can track our spending together.
-            Tap to join: \(InviteLink.shareText(for: pairing.inviteCode))
-            Or open Padu and enter the code \(pairing.inviteCode)
-            """
-        present(items: [message]) { completed in
+        guard pairing.isInviteReady, let item = InviteShareItem(code: pairing.inviteCode) else { return }
+
+        // Pilihan yang nggak ada gunanya buat undangan disembunyikan.
+        // AirDrop, Messages, WhatsApp, Mail, Copy, dll tetap muncul (desain A2).
+        let hidden: [UIActivity.ActivityType] = [
+            .addToReadingList, .print, .assignToContact, .saveToCameraRoll, .openInIBooks
+        ]
+        present(items: [item], excluding: hidden) { completed in
             // Pindah ke waiting cuma kalau benar-benar terkirim
             if completed {
                 pairing.inviteSent()
@@ -28,7 +29,11 @@ enum ShareSheet {
         }
     }
 
-    static func present(items: [Any], onComplete: @escaping (Bool) -> Void) {
+    static func present(
+        items: [Any],
+        excluding excludedTypes: [UIActivity.ActivityType] = [],
+        onComplete: @escaping (Bool) -> Void
+    ) {
         let scene = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive }
@@ -44,6 +49,7 @@ enum ShareSheet {
         guard !(presenter is UIActivityViewController) else { return }
 
         let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        controller.excludedActivityTypes = excludedTypes
         controller.completionWithItemsHandler = { _, completed, _, _ in
             onComplete(completed)
         }

@@ -10,6 +10,7 @@ import SwiftUI
 struct ManageView: View {
     let session: SessionStore
     let pairing: PairingStore
+    let transactions: TransactionStore
     var onInvite: () -> Void
 
     private enum TextEdit {
@@ -17,6 +18,7 @@ struct ManageView: View {
     }
 
     @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
+    @Environment(\.openURL) private var openURL
     @State private var editing: TextEdit?
     @State private var draft = ""
     @State private var isPickingRole = false
@@ -43,7 +45,7 @@ struct ManageView: View {
 
                 profileCard
                 CategoriesCard()
-                PreferencesCard()
+                PreferencesCard(pairing: pairing)
                 accountCard
             }
             .padding(.horizontal, 16)
@@ -139,6 +141,12 @@ struct ManageView: View {
                 }
             }
 
+            // Wajib ada untuk App Store (catatan Figma: Manage needs Privacy policy)
+            accountRow("Privacy Policy", icon: "hand.raised",
+                       tint: Color(ColorResource.label), background: Color(.field)) {
+                openURL(AppLinks.privacyPolicy)
+            }
+
             accountRow("Sign Out", icon: "rectangle.portrait.and.arrow.right",
                        tint: Color(ColorResource.label), background: Color(.field)) {
                 Task { await run { try await session.signOut() } }
@@ -155,7 +163,7 @@ struct ManageView: View {
             ) {
                 Button("Delete Account", role: .destructive, action: deleteAccount)
             } message: {
-                Text("Your account and its data can't be recovered.")
+                Text("You'll confirm with Apple or Google first. Your account, records and pairing are removed and can't be recovered.")
             }
 
             if let errorMessage {
@@ -218,9 +226,13 @@ struct ManageView: View {
     private func deleteAccount() {
         Task {
             await run {
-                // Data pairing dan profil dihapus dulu, karena setelah akun hilang sudah nggak bisa
+                // 1. Konfirmasi dulu lewat Apple/Google. Kalau batal, belum ada yang terhapus
+                let confirmation = try await session.confirmIdentityForDeletion()
+                // 2. Catatan, data pairing, dan profil dihapus, karena setelah akun hilang sudah nggak bisa
+                try await transactions.deleteMyRecords()
                 try await pairing.deleteMyData()
-                try await session.deleteAccount()
+                // 3. Hapus akunnya (untuk Apple sekalian mencabut izin Sign in with Apple)
+                try await session.deleteAccount(confirmedWith: confirmation)
             }
             // Akun baru nanti harus lewat onboarding dan pairing lagi
             if session.currentUser == nil {
@@ -238,6 +250,8 @@ struct ManageView: View {
 
         do {
             try await action()
+        } catch AuthError.cancelled {
+            // User menutup sheet Apple/Google, nggak perlu pesan error
         } catch let error as AuthError {
             errorMessage = error.localizedDescription
         } catch let error as PairingError {
@@ -249,5 +263,5 @@ struct ManageView: View {
 }
 
 #Preview {
-    ManageView(session: AppContainer.live().session, pairing: PairingStore(), onInvite: {})
+    ManageView(session: AppContainer.live().session, pairing: PairingStore(), transactions: TransactionStore(), onInvite: {})
 }

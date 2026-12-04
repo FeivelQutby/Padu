@@ -90,6 +90,11 @@ enum PaymentStore {
             .sorted { $0.createdAt > $1.createdAt }
     }
 
+    static func hasPhoto(for id: UUID) -> Bool {
+        guard let url = file(id, "jpg") else { return false }
+        return FileManager.default.fileExists(atPath: url.path)
+    }
+
     static func photo(for id: UUID) -> UIImage? {
         guard let url = file(id, "jpg") else { return nil }
         return UIImage(contentsOfFile: url.path)

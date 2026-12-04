@@ -156,7 +156,9 @@ struct RegisterView: View {
             onFinish(ProfileDraft(
                 name: name.trimmingCharacters(in: .whitespaces),
                 role: role,
-                incomeIdr: income
+                incomeIdr: income,
+                // Urutannya ikut urutan tile di layar
+                banks: Bank.allCases.filter(banks.contains).map(\.rawValue)
             ))
             return
         }

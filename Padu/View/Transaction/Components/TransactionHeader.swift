@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct TransactionHeader: View {
-    let bankName: String
     let totalSpent: String
     let trend: String
     let userName: String
@@ -16,7 +15,7 @@ struct TransactionHeader: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text("Spent this month with \(bankName)")
+            Text("Spent this month")
                 .font(.plusJakarta(16))
                 .foregroundStyle(Color(.onBrand).opacity(0.85))
                 .padding(.top, 124)
@@ -101,5 +100,5 @@ extension View {
 }
 
 #Preview {
-    TransactionHeader(bankName: "Blu", totalSpent: "Rp520.000", trend: "57% this month", userName: "Dimas")
+    TransactionHeader(totalSpent: "Rp520.000", trend: "57% this month", userName: "Dimas")
 }

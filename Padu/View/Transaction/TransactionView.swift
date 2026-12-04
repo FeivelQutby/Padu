@@ -9,9 +9,9 @@ import SwiftUI
 
 struct TransactionView: View {
     let pairing: PairingStore
+    let transactions: TransactionStore
 
     @Environment(\.scenePhase) private var scenePhase
-    @State private var records = TransactionRecord.samples
     @State private var isScanning = false
     @State private var toast: ToastMessage?
     #if DEBUG
@@ -22,10 +22,10 @@ struct TransactionView: View {
         NavigationStack {
             home
                 .toast($toast)
-                // Ambil pembayaran yang disimpan lewat Share Extension
-                .onAppear(perform: importSharedPayments)
+                // Kirim pembayaran yang disimpan lewat Share Extension ke server
+                .onAppear { transactions.uploadSharedPayments() }
                 .onChange(of: scenePhase) {
-                    if scenePhase == .active { importSharedPayments() }
+                    if scenePhase == .active { transactions.uploadSharedPayments() }
                 }
                 .navigationDestination(isPresented: $isScanning) {
                     ReceiptDetailsView(pairing: pairing) { record in
@@ -39,44 +39,28 @@ struct TransactionView: View {
                 }
                 #endif
                 .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: ExpenseListRoute.self) { route in
+                    ExpenseListView(route: route, transactions: transactions)
+                }
                 .navigationDestination(for: UUID.self) { id in
-                    if let record = records.first(where: { $0.id == id }) {
-                        ExpenseDetailView(record: record, pairing: pairing, onSave: update)
+                    if let record = transactions.records.first(where: { $0.id == id }) {
+                        ExpenseDetailView(record: record, pairing: pairing) { transactions.update($0) }
                     }
                 }
         }
     }
 
-    private func update(_ record: TransactionRecord) {
-        guard let index = records.firstIndex(where: { $0.id == record.id }) else { return }
-        records[index] = record
-        // Data contoh nggak ikut disimpan
-        if PaymentStore.contains(record.id) {
-            PaymentStore.save(record)
-        }
-    }
-
     private func add(_ record: TransactionRecord) {
-        PaymentStore.save(record)
-        withAnimation { records.insert(record, at: 0) }
-        finishUpload(record.id)
+        transactions.add(record)
     }
 
-    private func importSharedPayments() {
-        let stored = PaymentStore.load()
-        let others = records.filter { record in !stored.contains { $0.id == record.id } }
-        records = stored + others
-        stored.filter(\.isUploading).forEach { finishUpload($0.id) }
-    }
-
-    // Pura-pura upload fotonya selesai
-    private func finishUpload(_ id: UUID) {
-        Task {
-            try? await Task.sleep(for: .seconds(5))
-            guard let index = records.firstIndex(where: { $0.id == id }) else { return }
-            records[index].isUploading = false
-            PaymentStore.save(records[index])
+    // Contoh: "42% this month" artinya 42% dari income berdua sudah terpakai
+    private var trendText: String {
+        let combinedIncome = pairing.userIncome + pairing.partnerIncome
+        guard let percent = transactions.percentOfIncome(combinedIncome: combinedIncome) else {
+            return "This month"
         }
+        return "\(percent)% this month"
     }
 
     private var home: some View {
@@ -84,9 +68,8 @@ struct TransactionView: View {
             VStack(spacing: 26) {
                 if pairing.isPaired {
                     TransactionHeader(
-                        bankName: "Blu",
-                        totalSpent: "Rp520.000",
-                        trend: "57% this month",
+                        totalSpent: TransactionRecord.rupiah(transactions.spentThisMonth),
+                        trend: trendText,
                         userName: pairing.userName,
                         userRole: pairing.userRole
                     )
@@ -169,15 +152,18 @@ struct TransactionView: View {
 
                 Spacer()
 
-                Button("View All") {
-                    // TODO: buka daftar lengkap
-                }
+                NavigationLink("View All", value: ExpenseListRoute.all)
                 .font(.plusJakarta(16))
                 .foregroundStyle(Color(.labelSecondary))
                 .buttonStyle(.plain)
             }
 
-            ForEach(records) { record in
+            if transactions.records.isEmpty {
+                EmptyExpensesCard(partnerName: pairing.partnerName, isPaired: true)
+            }
+
+            // Lima terbaru, sisanya lewat "View All"
+            ForEach(transactions.records.prefix(5)) { record in
                 NavigationLink(value: record.id) {
                     TransactionRow(record: record)
                 }
@@ -188,5 +174,5 @@ struct TransactionView: View {
 }
 
 #Preview {
-    TransactionView(pairing: PairingStore())
+    TransactionView(pairing: PairingStore(), transactions: TransactionStore())
 }

@@ -30,7 +30,14 @@ protocol AuthService: AnyObject {
     /// Signs the current user out of this device.
     func signOut() async throws
 
+    /// How the current user signed in. nil when nobody is signed in.
+    func currentProvider() async -> SignInProvider?
+
     /// Permanently deletes the current account. Required by App Store Review
     /// for any app that lets people create an account.
-    func deleteAccount() async throws
+    ///
+    /// `confirmation` is a fresh Apple or Google sign-in, so deletion never fails with
+    /// "requires recent login". For Apple it is also used to revoke the Apple token,
+    /// which App Store Review requires for Sign in with Apple.
+    func deleteAccount(confirmedWith confirmation: AccountConfirmation) async throws
 }

@@ -15,6 +15,7 @@ struct RootView: View {
     @State private var showRegister = false
     @State private var showPairing = false
     @State private var pairing: PairingStore
+    @State private var transactions: TransactionStore
     @State private var page = MainTabView.Page.transaction
     @State private var signIn: SocialSignInViewModel
 
@@ -22,10 +23,17 @@ struct RootView: View {
         self.container = container
         _signIn = State(initialValue: container.makeSocialSignInViewModel())
         _pairing = State(initialValue: container.makePairingStore())
+        _transactions = State(initialValue: container.makeTransactionStore())
     }
 
     private var session: SessionStore {
         container.session
+    }
+
+    // Berubah kalau user ganti, atau pasangannya jadi lengkap / putus
+    private var transactionScope: String {
+        let pair = pairing.pair
+        return "\(session.currentUser?.id ?? "-")|\(pair?.id ?? "-")|\(pair?.isComplete == true)"
     }
 
     // Splash ditahan sampai login dan status pairing sudah terbaca
@@ -48,6 +56,10 @@ struct RootView: View {
             // Profil dan pairing ikut akun yang lagi login
             .task(id: session.currentUser?.id) {
                 await pairing.start(user: session.currentUser, createProfileIfMissing: hasSeenOnboarding)
+            }
+            // Pengeluaran bersama ikut pasangan yang lagi aktif
+            .task(id: transactionScope) {
+                transactions.start(userId: session.currentUser?.id, pair: pairing.pair)
             }
             // Selama belum paired, pairing dibuka lagi tiap app dijalankan
             .onChange(of: isReady) { _, ready in
@@ -80,7 +92,7 @@ struct RootView: View {
             }
         } else if hasSeenOnboarding {
             if session.currentUser != nil {
-                MainTabView(session: session, pairing: pairing, selection: $page) {
+                MainTabView(session: session, pairing: pairing, transactions: transactions, selection: $page) {
                     withAnimation { showPairing = true }
                 }
                     // Muncul di atas tab utama begitu partner accept

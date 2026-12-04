@@ -16,10 +16,12 @@ final class SessionStore {
     private(set) var state: State = .loading
 
     private let authService: any AuthService
+    private let appleSignIn: AppleSignInClient
     private let googleSignIn: GoogleSignInClient
 
-    init(authService: any AuthService, googleSignIn: GoogleSignInClient) {
+    init(authService: any AuthService, appleSignIn: AppleSignInClient, googleSignIn: GoogleSignInClient) {
         self.authService = authService
+        self.appleSignIn = appleSignIn
         self.googleSignIn = googleSignIn
     }
 
@@ -50,8 +52,19 @@ final class SessionStore {
         state = .signedOut
     }
 
-    func deleteAccount() async throws {
-        try await authService.deleteAccount()
+    /// Langkah 1 hapus akun: minta user konfirmasi lewat Apple atau Google (muncul sheet login).
+    /// Dipanggil sebelum data apa pun dihapus, jadi kalau user batal, nggak ada yang hilang.
+    func confirmIdentityForDeletion() async throws -> AccountConfirmation {
+        switch await authService.currentProvider() {
+        case .apple: .apple(try await appleSignIn.signIn())
+        case .google: .google(try await googleSignIn.signIn())
+        case .other, nil: .none
+        }
+    }
+
+    /// Langkah terakhir hapus akun
+    func deleteAccount(confirmedWith confirmation: AccountConfirmation) async throws {
+        try await authService.deleteAccount(confirmedWith: confirmation)
         googleSignIn.signOut()
         state = .signedOut
     }
