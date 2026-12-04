@@ -29,6 +29,10 @@ struct RootView: View {
 
     var body: some View {
         content
+            // Share Extension butuh tahu siapa pasangannya
+            .onChange(of: pairing.paymentContext(isSignedIn: session.currentUser != nil), initial: true) { _, context in
+                context.save()
+            }
             // Cek apakah masih ada sesi login tersimpan di HP ini
             .task {
                 await session.restore()

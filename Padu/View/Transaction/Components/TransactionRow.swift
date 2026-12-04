@@ -7,30 +7,6 @@
 
 import SwiftUI
 
-// Namanya bukan "Transaction" karena bentrok dengan tipe bawaan SwiftUI
-struct TransactionRecord: Identifiable {
-    let id = UUID()
-    let title: String
-    let date: String
-    let person: String
-    let role: PartnerRole
-    let category: String
-    let amount: String
-    var recordedAt = "Jun 28, 10:22"
-    
-    // Data contoh
-    static let samples: [TransactionRecord] = [
-        TransactionRecord(title: "Warung Contoh", date: "Today, 12:15", person: "Dimas",
-                          role: .husband, category: "Waiting to sync", amount: "-Rp85.000"),
-        TransactionRecord(title: "Salary", date: "Today, 08:15", person: "Sari",
-                          role: .wife, category: "Income", amount: "+Rp6.000.000"),
-        TransactionRecord(title: "Indomaret", date: "Nov 28, 10:22", person: "Sari",
-                          role: .wife, category: "Essential", amount: "-Rp142.500"),
-        TransactionRecord(title: "Electricity", date: "Nov 27, 16:05", person: "Dimas",
-                          role: .husband, category: "Essential", amount: "-Rp450.000")
-    ]
-}
-
 struct TransactionRow: View {
     let record: TransactionRecord
     
@@ -47,7 +23,7 @@ struct TransactionRow: View {
                 Text(record.title)
                     .font(.plusJakarta(18, .semibold))
                     .foregroundStyle(Color(ColorResource.label))
-                Text("\(record.date) · \(record.person) · \(record.category)")
+                Text("\(record.shortDate) · \(record.person) · \(record.tag)")
                     .font(.plusJakarta(13))
                     .foregroundStyle(Color(.labelSecondary))
                     .lineLimit(1)
@@ -58,11 +34,12 @@ struct TransactionRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             
-            Text(record.amount)
+            Text(record.amountText)
                 .font(.plusJakarta(17, .bold))
                 .foregroundStyle(Color(ColorResource.label))
         }
         .frame(minHeight: 52)
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
 }

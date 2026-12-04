@@ -201,6 +201,7 @@ struct ManageView: View {
             // Akun baru nanti harus lewat onboarding dan pairing lagi
             if session.currentUser == nil {
                 pairing.reset()
+                PaymentStore.deleteAll()
                 hasSeenOnboarding = false
             }
         }

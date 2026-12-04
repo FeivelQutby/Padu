@@ -10,9 +10,76 @@ import SwiftUI
 struct TransactionView: View {
     let pairing: PairingStore
 
-    private let records = TransactionRecord.samples
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var records = TransactionRecord.samples
+    @State private var isScanning = false
+    @State private var toast: ToastMessage?
+    #if DEBUG
+    @State private var showsShareDemo = false
+    #endif
 
     var body: some View {
+        NavigationStack {
+            home
+                .toast($toast)
+                // Ambil pembayaran yang disimpan lewat Share Extension
+                .onAppear(perform: importSharedPayments)
+                .onChange(of: scenePhase) {
+                    if scenePhase == .active { importSharedPayments() }
+                }
+                .navigationDestination(isPresented: $isScanning) {
+                    ReceiptDetailsView(pairing: pairing) { record in
+                        add(record)
+                        toast = .saved(partnerName: pairing.partnerName)
+                    }
+                }
+                #if DEBUG
+                .fullScreenCover(isPresented: $showsShareDemo) {
+                    SharePaymentDemoView(pairing: pairing, onSave: add)
+                }
+                #endif
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: UUID.self) { id in
+                    if let record = records.first(where: { $0.id == id }) {
+                        ExpenseDetailView(record: record, pairing: pairing, onSave: update)
+                    }
+                }
+        }
+    }
+
+    private func update(_ record: TransactionRecord) {
+        guard let index = records.firstIndex(where: { $0.id == record.id }) else { return }
+        records[index] = record
+        // Data contoh nggak ikut disimpan
+        if PaymentStore.contains(record.id) {
+            PaymentStore.save(record)
+        }
+    }
+
+    private func add(_ record: TransactionRecord) {
+        PaymentStore.save(record)
+        withAnimation { records.insert(record, at: 0) }
+        finishUpload(record.id)
+    }
+
+    private func importSharedPayments() {
+        let stored = PaymentStore.load()
+        let others = records.filter { record in !stored.contains { $0.id == record.id } }
+        records = stored + others
+        stored.filter(\.isUploading).forEach { finishUpload($0.id) }
+    }
+
+    // Pura-pura upload fotonya selesai
+    private func finishUpload(_ id: UUID) {
+        Task {
+            try? await Task.sleep(for: .seconds(5))
+            guard let index = records.firstIndex(where: { $0.id == id }) else { return }
+            records[index].isUploading = false
+            PaymentStore.save(records[index])
+        }
+    }
+
+    private var home: some View {
         ScrollView {
             VStack(spacing: 26) {
                 if pairing.isPaired {
@@ -55,7 +122,8 @@ struct TransactionView: View {
 
     private var scanButton: some View {
         Button {
-            // TODO: buka scanner struk
+            // Sementara langsung ke hasil baca dummy, nanti pilih atau foto struk dulu
+            isScanning = true
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: "viewfinder")
@@ -69,6 +137,15 @@ struct TransactionView: View {
             .background(Color(.brand), in: .capsule)
         }
         .buttonStyle(.plain)
+        #if DEBUG
+        // Tahan tombolnya buat nyoba flow share dari app bank
+        .contextMenu {
+            Button("Simulate share from bank app") { showsShareDemo = true }
+            // Dua toast ini belum punya pemicu asli karena upload dan cek koneksi belum ada
+            Button("Show upload failed toast") { toast = .photoNotUploaded }
+            Button("Show offline toast") { toast = .offline }
+        }
+        #endif
     }
 
     private var emptyExpenses: some View {
@@ -101,7 +178,10 @@ struct TransactionView: View {
             }
 
             ForEach(records) { record in
-                TransactionRow(record: record)
+                NavigationLink(value: record.id) {
+                    TransactionRow(record: record)
+                }
+                .buttonStyle(.plain)
             }
         }
     }

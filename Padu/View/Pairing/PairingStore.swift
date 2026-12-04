@@ -135,6 +135,12 @@ final class PairingStore {
         }
     }
 
+    // Info yang dibagikan ke Share Extension
+    func paymentContext(isSignedIn: Bool) -> PaymentContext {
+        PaymentContext(userName: userName, userRole: userRole, partnerName: partnerName,
+                       isPaired: isPaired && isSignedIn)
+    }
+
     // Dipakai waktu akun dihapus
     func reset() {
         waitingTask?.cancel()

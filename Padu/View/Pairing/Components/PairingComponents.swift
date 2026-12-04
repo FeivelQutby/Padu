@@ -93,22 +93,3 @@ struct PairingButton: View {
         .buttonStyle(.plain)
     }
 }
-
-// Sementara pakai inisial, ganti dengan foto kalau sudah ada
-struct PartnerAvatar: View {
-    let name: String
-    let role: PartnerRole
-    let size: CGFloat
-
-    var body: some View {
-        Text(name.prefix(1))
-            .font(.plusJakarta(size * 0.4, .bold))
-            .foregroundStyle(role.color)
-            .frame(width: size, height: size)
-            .background(role.softColor, in: .circle)
-            .overlay {
-                Circle().strokeBorder(Color(.surface), lineWidth: 2)
-            }
-            .accessibilityLabel(name)
-    }
-}

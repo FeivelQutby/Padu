@@ -7,22 +7,6 @@
 
 import SwiftUI
 
-enum PartnerRole: CaseIterable {
-    case husband, wife
-
-    var title: String {
-        self == .husband ? "Husband" : "Wife"
-    }
-
-    var color: Color {
-        self == .husband ? Color(.husband) : Color(.wife)
-    }
-
-    var softColor: Color {
-        self == .husband ? Color(.husbandBg) : Color(.wifeBg)
-    }
-}
-
 struct ProfileStepView: View {
     @Binding var name: String
     @Binding var role: PartnerRole
