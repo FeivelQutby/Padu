@@ -15,7 +15,12 @@ enum ShareSheet {
     static func presentInvite(for pairing: PairingStore) {
         // Kode undangan masih dibuat di server
         guard pairing.isInviteReady else { return }
-        present(items: ["Join me on Padu: https://\(pairing.inviteLink)"]) { completed in
+        let message = """
+            Join me on Padu so we can track our spending together.
+            Tap to join: \(InviteLink.shareText(for: pairing.inviteCode))
+            Or open Padu and enter the code \(pairing.inviteCode)
+            """
+        present(items: [message]) { completed in
             // Pindah ke waiting cuma kalau benar-benar terkirim
             if completed {
                 pairing.inviteSent()

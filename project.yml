@@ -29,7 +29,7 @@ targets:
       - package: Firebase
         product: FirebaseAuth
       - package: Firebase
-        product: FirebaseFirestore
+        product: FirebaseFirestore # data profil dan pairing
       - package: GoogleSignIn
         product: GoogleSignIn
       - target: PaduShare # Share Extension, ikut ditanam di dalam app
@@ -41,6 +41,9 @@ targets:
         # Ruang bersama dengan Share Extension, harus sama dengan AppGroup.id
         com.apple.security.application-groups:
           - group.com.padu.Padu
+        # Link undangan https://padu-9ad8e.web.app/join/KODE langsung membuka app
+        com.apple.developer.associated-domains:
+          - applinks:padu-9ad8e.web.app
     info:
       path: Padu/Info.plist
       properties:

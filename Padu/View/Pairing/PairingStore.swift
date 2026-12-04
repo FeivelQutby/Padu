@@ -83,8 +83,9 @@ final class PairingStore {
         pair?.inviteCode ?? "······"
     }
 
+    // Link undangan tanpa "https://", dibuka langsung ke app (Universal Link)
     var inviteLink: String {
-        "padu.app/join/\(inviteCode)"
+        InviteLink.displayText(for: inviteCode)
     }
 
     // Kode dari link undangan yang belum ditampilkan
@@ -173,10 +174,10 @@ final class PairingStore {
 
     // MARK: - Mengundang
 
-    // Link undangan berbentuk padu://join/KODE
+    // Link undangan: https://padu-9ad8e.web.app/join/KODE atau padu://join/KODE
     func receive(_ url: URL) -> Bool {
-        guard url.scheme == "padu", url.host() == "join", !isPaired else { return false }
-        linkCode = url.lastPathComponent.uppercased()
+        guard let code = InviteLink.code(from: url), !isPaired else { return false }
+        linkCode = code
         return true
     }
 
