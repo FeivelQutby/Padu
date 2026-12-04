@@ -21,6 +21,7 @@ struct ManageView: View {
     @State private var draft = ""
     @State private var isPickingRole = false
     @State private var isConfirmingDelete = false
+    @State private var isConfirmingUnpair = false
     @State private var isWorking = false
     @State private var errorMessage: String?
 
@@ -119,6 +120,25 @@ struct ManageView: View {
             ManageCardTitle(title: "Account")
                 .padding(.bottom, 4)
 
+            // Belum ada desainnya, sementara di sini
+            if pairing.isPaired {
+                accountRow("Unpair from \(pairing.partnerName)", icon: "person.2.slash",
+                           tint: Color(ColorResource.label), background: Color(.field)) {
+                    isConfirmingUnpair = true
+                }
+                .confirmationDialog(
+                    "Unpair from \(pairing.partnerName)?",
+                    isPresented: $isConfirmingUnpair,
+                    titleVisibility: .visible
+                ) {
+                    Button("Unpair", role: .destructive) {
+                        Task { await run { try await pairing.unpair() } }
+                    }
+                } message: {
+                    Text("You will stop seeing each other's records and income. You can pair again with a new invite.")
+                }
+            }
+
             accountRow("Sign Out", icon: "rectangle.portrait.and.arrow.right",
                        tint: Color(ColorResource.label), background: Color(.field)) {
                 Task { await run { try await session.signOut() } }
@@ -197,7 +217,11 @@ struct ManageView: View {
 
     private func deleteAccount() {
         Task {
-            await run { try await session.deleteAccount() }
+            await run {
+                // Data pairing dan profil dihapus dulu, karena setelah akun hilang sudah nggak bisa
+                try await pairing.deleteMyData()
+                try await session.deleteAccount()
+            }
             // Akun baru nanti harus lewat onboarding dan pairing lagi
             if session.currentUser == nil {
                 pairing.reset()
@@ -215,6 +239,8 @@ struct ManageView: View {
         do {
             try await action()
         } catch let error as AuthError {
+            errorMessage = error.localizedDescription
+        } catch let error as PairingError {
             errorMessage = error.localizedDescription
         } catch {
             errorMessage = AuthError.unknown.localizedDescription

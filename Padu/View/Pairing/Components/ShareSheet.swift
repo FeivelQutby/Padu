@@ -13,6 +13,8 @@ import SwiftUI
 enum ShareSheet {
     // Dipakai layar pairing dan hero Home
     static func presentInvite(for pairing: PairingStore) {
+        // Kode undangan masih dibuat di server
+        guard pairing.isInviteReady else { return }
         present(items: ["Join me on Padu: https://\(pairing.inviteLink)"]) { completed in
             // Pindah ke waiting cuma kalau benar-benar terkirim
             if completed {

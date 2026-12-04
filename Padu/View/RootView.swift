@@ -14,17 +14,25 @@ struct RootView: View {
     @State private var showSplash = true
     @State private var showRegister = false
     @State private var showPairing = false
-    @State private var pairing = PairingStore()
+    @State private var pairing: PairingStore
     @State private var page = MainTabView.Page.transaction
     @State private var signIn: SocialSignInViewModel
 
     init(container: AppContainer) {
         self.container = container
         _signIn = State(initialValue: container.makeSocialSignInViewModel())
+        _pairing = State(initialValue: container.makePairingStore())
     }
 
     private var session: SessionStore {
         container.session
+    }
+
+    // Splash ditahan sampai login dan status pairing sudah terbaca
+    private var isReady: Bool {
+        !showSplash
+            && session.state != .loading
+            && (session.currentUser == nil || !hasSeenOnboarding || pairing.isLoaded)
     }
 
     var body: some View {
@@ -36,6 +44,17 @@ struct RootView: View {
             // Cek apakah masih ada sesi login tersimpan di HP ini
             .task {
                 await session.restore()
+            }
+            // Profil dan pairing ikut akun yang lagi login
+            .task(id: session.currentUser?.id) {
+                await pairing.start(user: session.currentUser, createProfileIfMissing: hasSeenOnboarding)
+            }
+            // Selama belum paired, pairing dibuka lagi tiap app dijalankan
+            .onChange(of: isReady) { _, ready in
+                guard ready else { return }
+                withAnimation {
+                    showPairing = hasSeenOnboarding && session.currentUser != nil && !pairing.isPaired
+                }
             }
             // Google Sign-In balik ke app lewat URL
             .onOpenURL { url in
@@ -49,13 +68,9 @@ struct RootView: View {
 
     @ViewBuilder
     private var content: some View {
-        if showSplash || session.state == .loading {
+        if !isReady {
             SplashView {
-                withAnimation {
-                    // Selama belum paired, pairing dibuka lagi tiap app dijalankan
-                    showPairing = hasSeenOnboarding && !pairing.isPaired
-                    showSplash = false
-                }
+                withAnimation { showSplash = false }
             }
         } else if showPairing {
             PairingView(pairing: pairing) {
@@ -86,7 +101,8 @@ struct RootView: View {
                 signIn: signIn,
                 signedInUser: session.currentUser,
                 onBack: { withAnimation { showRegister = false } },
-                onFinish: {
+                onFinish: { draft in
+                    Task { await pairing.completeRegistration(draft) }
                     withAnimation {
                         hasSeenOnboarding = true
                         showPairing = true
