@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["TEAM_ID.com.padu.Padu"],
+        "appIDs": ["TEAM_ID.com.padu.dua"],
         "components": [
           {
             "/": "/join/*",

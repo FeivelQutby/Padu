@@ -12,11 +12,11 @@
 	</array>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.padu.Padu</string>
+		<string>group.com.padu.dua</string>
 	</array>
 	<key>keychain-access-groups</key>
 	<array>
-		<string>$(AppIdentifierPrefix)com.padu.Padu.shared</string>
+		<string>$(AppIdentifierPrefix)com.padu.dua.shared</string>
 	</array>
 </dict>
 </plist>

@@ -9,7 +9,7 @@ import SwiftUI
 
 // Ruang bersama antara app Padu dan Share Extension
 enum AppGroup {
-    static let id = "group.com.padu.Padu"
+    static let id = "group.com.padu.dua"
 
     static var container: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: id)
