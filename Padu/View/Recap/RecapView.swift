@@ -73,7 +73,9 @@ struct RecapView: View {
             }
             .navigationDestination(for: UUID.self) { id in
                 if let record = transactions.records.first(where: { $0.id == id }) {
-                    ExpenseDetailView(record: record, pairing: pairing) { transactions.update($0) }
+                    ExpenseDetailView(record: record, pairing: pairing, transactions: transactions) {
+                            transactions.update($0)
+                        }
                 }
             }
         }

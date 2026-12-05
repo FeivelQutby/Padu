@@ -6,12 +6,18 @@ import Foundation
 ///
 /// Records live in `transactions/{recordId}` with a copy of the pair's `memberIds`,
 /// so only the two partners can read them (see firestore.rules).
-/// Receipt photos stay on the phone that took them for now.
+/// Receipt photos live in `receiptPhotos/{recordId}` as a compressed JPEG (Spark plan,
+/// no Cloud Storage needed), and are removed after the next month's recap.
 @MainActor
 final class FirestoreTransactionService: TransactionService {
     private func collection() -> CollectionReference? {
         guard FirebaseApp.app() != nil else { return nil }
         return Firestore.firestore().collection("transactions")
+    }
+
+    private func photos() -> CollectionReference? {
+        guard FirebaseApp.app() != nil else { return nil }
+        return Firestore.firestore().collection("receiptPhotos")
     }
 
     func transactionUpdates(userId: String, pairId: String) -> AsyncThrowingStream<[TransactionRecord], any Error> {
@@ -45,16 +51,27 @@ final class FirestoreTransactionService: TransactionService {
     }
 
     func add(_ record: TransactionRecord, pair: Pair, authorId: String) {
-        guard let collection = collection() else { return }
-        var data = Self.editableFields(of: record)
+        // Not awaited on purpose: Firestore keeps the write on the phone until it is online.
+        collection()?.document(record.id.uuidString).setData(Self.newRecordFields(record, pair: pair, authorId: authorId))
+    }
+
+    /// Same as `add`, but waits until the server has it. Used by the Share Extension,
+    /// which may be closed right after saving.
+    func addAndWait(_ record: TransactionRecord, pair: Pair, authorId: String) async throws {
+        guard let collection = collection() else { throw URLError(.cannotConnectToHost) }
+        try await collection.document(record.id.uuidString)
+            .setData(Self.newRecordFields(record, pair: pair, authorId: authorId))
+    }
+
+    private static func newRecordFields(_ record: TransactionRecord, pair: Pair, authorId: String) -> [String: Any] {
+        var data = editableFields(of: record)
         data["pairId"] = pair.id
         data["memberIds"] = pair.memberIds
         data["authorId"] = authorId
         data["personName"] = record.person
         data["role"] = record.role.rawValue
         data["createdAt"] = Timestamp(date: record.createdAt)
-        // Not awaited on purpose: Firestore keeps the write on the phone until it is online.
-        collection.document(record.id.uuidString).setData(data)
+        return data
     }
 
     func update(_ record: TransactionRecord) {
@@ -70,7 +87,40 @@ final class FirestoreTransactionService: TransactionService {
         let batch = Firestore.firestore().batch()
         for document in snapshot.documents where document.data()["authorId"] as? String == userId {
             batch.deleteDocument(document.reference)
+            if let photos = photos() {
+                batch.deleteDocument(photos.document(document.documentID))
+            }
         }
+        try await batch.commit()
+    }
+
+    // MARK: - Receipt photos
+
+    func uploadPhoto(_ jpeg: Data, recordId: UUID, pair: Pair, authorId: String) async throws {
+        guard let photos = photos() else { return }
+        try await photos.document(recordId.uuidString).setData([
+            "jpeg": jpeg,
+            "pairId": pair.id,
+            "memberIds": pair.memberIds,
+            "authorId": authorId,
+            "createdAt": FieldValue.serverTimestamp()
+        ])
+    }
+
+    func photo(recordId: UUID) async throws -> Data? {
+        guard let photos = photos() else { return nil }
+        let snapshot = try await photos.document(recordId.uuidString).getDocument()
+        return snapshot.data()?["jpeg"] as? Data
+    }
+
+    func removePhoto(recordId: UUID) async throws {
+        guard let photos = photos(), let collection = collection() else { return }
+        let batch = Firestore.firestore().batch()
+        batch.deleteDocument(photos.document(recordId.uuidString))
+        batch.updateData([
+            "hasPhoto": false,
+            "updatedAt": FieldValue.serverTimestamp()
+        ], forDocument: collection.document(recordId.uuidString))
         try await batch.commit()
     }
 
@@ -117,12 +167,12 @@ private extension TransactionRecord {
             role: PartnerRole(rawValue: data["role"] as? String ?? "") ?? .husband,
             category: ExpenseCategory(rawValue: data["category"] as? String ?? "") ?? .essential,
             note: data["note"] as? String ?? "",
-            // The photo only exists on the phone that recorded it
-            hasPhoto: (data["hasPhoto"] as? Bool ?? false) && PaymentStore.hasPhoto(for: id),
+            hasPhoto: data["hasPhoto"] as? Bool ?? false,
             // True while the write is still on this phone (offline)
             isWaitingToSync: document.metadata.hasPendingWrites,
             isUploading: false,
-            createdAt: (data["createdAt"] as? Timestamp)?.dateValue() ?? date
+            createdAt: (data["createdAt"] as? Timestamp)?.dateValue() ?? date,
+            authorId: data["authorId"] as? String
         )
     }
 }

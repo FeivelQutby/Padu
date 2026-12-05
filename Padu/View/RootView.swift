@@ -22,8 +22,12 @@ struct RootView: View {
     init(container: AppContainer) {
         self.container = container
         _signIn = State(initialValue: container.makeSocialSignInViewModel())
-        _pairing = State(initialValue: container.makePairingStore())
-        _transactions = State(initialValue: container.makeTransactionStore())
+        let pairing = container.makePairingStore()
+        let transactions = container.makeTransactionStore()
+        // Toggle "Partner payments" di Manage menentukan notifikasi muncul atau nggak
+        transactions.shouldNotifyPartnerPayments = { pairing.notifiesPartnerPayments }
+        _pairing = State(initialValue: pairing)
+        _transactions = State(initialValue: transactions)
     }
 
     private var session: SessionStore {
@@ -57,6 +61,13 @@ struct RootView: View {
             .task(id: session.currentUser?.id) {
                 await pairing.start(user: session.currentUser, createProfileIfMissing: hasSeenOnboarding)
             }
+            // Izin notifikasi diminta begitu sudah berpasangan (notifikasi partner, desain 06)
+            .onChange(of: pairing.isPaired, initial: true) { _, isPaired in
+                guard isPaired else { return }
+                Task { await container.notifier.requestPermission() }
+            }
+            // Status online dipakai toast offline (desain 11)
+            .environment(container.network)
             // Pengeluaran bersama ikut pasangan yang lagi aktif
             .task(id: transactionScope) {
                 transactions.start(userId: session.currentUser?.id, pair: pairing.pair)

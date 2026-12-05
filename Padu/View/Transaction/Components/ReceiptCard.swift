@@ -10,6 +10,9 @@ import SwiftUI
 // Bukti pembayaran, atau keterangan kalau fotonya sudah dihapus
 struct ReceiptCard: View {
     let record: TransactionRecord
+    // Foto dari HP atau server. nil selama masih dimuat
+    var image: UIImage?
+    var onTap: () -> Void = {}
 
     var body: some View {
         if record.hasPhoto {
@@ -19,9 +22,14 @@ struct ReceiptCard: View {
         }
     }
 
+    // Tap foto untuk lihat layar penuh (desain 10)
     private var photo: some View {
-        ReceiptPhotoCard(message: "\(record.person) shared this on \(sharedOn).",
-                         image: PaymentStore.photo(for: record.id))
+        Button(action: onTap) {
+            ReceiptPhotoCard(message: "\(record.person) shared this on \(sharedOn).", image: image)
+        }
+        .buttonStyle(.plain)
+        .disabled(image == nil)
+        .accessibilityHint("Shows the receipt full screen")
     }
 
     private var removed: some View {

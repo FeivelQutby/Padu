@@ -26,6 +26,8 @@ struct TransactionRecord: Identifiable, Codable {
     var isUploading = false
     // Buat ngurutin yang terbaru di atas
     var createdAt = Date.now
+    // Akun yang mencatat. nil untuk catatan yang belum pernah dikirim ke server
+    var authorId: String?
 
     // Kapan dicatat, contoh: 28 Nov, 10:22
     var recordedAt: String {

@@ -14,6 +14,8 @@ struct ShareRootView: View {
 
     @State private var isPresented = false
     @State private var height: CGFloat = 450
+    // Pengiriman ke server yang sedang berjalan
+    @State private var upload: Task<Void, Never>?
 
     var body: some View {
         // Latarnya bening, yang kelihatan cuma sheet dengan tinggi mengikuti isinya
@@ -21,7 +23,8 @@ struct ShareRootView: View {
             .ignoresSafeArea()
             .onAppear { isPresented = true }
             // Extension baru ditutup setelah animasi turun selesai
-            .sheet(isPresented: $isPresented, onDismiss: onClose) {
+            // Kalau sheet ditutup dengan digeser, kiriman ke server tetap ditunggu dulu
+            .sheet(isPresented: $isPresented, onDismiss: finish) {
                 content
                     .presentationDetents([.height(height)])
                     .presentationDragIndicator(.visible)
@@ -36,7 +39,7 @@ struct ShareRootView: View {
             AddPaymentView(
                 context: context,
                 photo: photo,
-                onSave: { PaymentStore.save($0, photo: photo) },
+                onSave: { save($0, photo: photo, context: context) },
                 onClose: close,
                 onHeightChange: { height = $0 }
             )
@@ -49,8 +52,36 @@ struct ShareRootView: View {
         }
     }
 
+    // Disimpan di HP dulu (pasti berhasil walaupun offline), lalu langsung dikirim ke server
+    // supaya partner dapat datanya tanpa menunggu app Padu dibuka
+    private func save(_ record: TransactionRecord, photo: UIImage, context: PaymentContext) -> Bool {
+        guard PaymentStore.save(record, photo: photo) else { return false }
+
+        upload = Task {
+            guard await ShareUploader.upload(record, photo: photo, context: context) else { return }
+            // Sudah di server: tandai supaya app Padu nggak mengirim ulang
+            var sent = record
+            sent.isUploading = false
+            sent.authorId = context.userId
+            PaymentStore.save(sent)
+        }
+        return true
+    }
+
+    private func finish() {
+        Task {
+            await upload?.value
+            onClose()
+        }
+    }
+
+    // Tunggu kiriman selesai (paling lama 10 detik) sebelum extension ditutup,
+    // karena iOS menghentikan extension begitu sheet hilang
     private func close() {
-        isPresented = false
+        Task {
+            await upload?.value
+            isPresented = false
+        }
     }
 
     private func message(title: String, detail: String) -> some View {

@@ -17,4 +17,15 @@ protocol TransactionService: AnyObject {
 
     /// Removes every record this user wrote. Call before deleting the account.
     func deleteRecords(authoredBy userId: String) async throws
+
+    // MARK: Receipt photos
+
+    /// Uploads a compressed receipt photo for a record. Throws if it could not be sent.
+    func uploadPhoto(_ jpeg: Data, recordId: UUID, pair: Pair, authorId: String) async throws
+
+    /// Downloads a receipt photo. nil if there is none (or it was removed after the recap).
+    func photo(recordId: UUID) async throws -> Data?
+
+    /// Removes the photo and marks the record as "photo removed".
+    func removePhoto(recordId: UUID) async throws
 }

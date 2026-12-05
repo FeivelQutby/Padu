@@ -5,6 +5,7 @@
 //  Created by Feivel Qutby on 02/12/26.
 //
 
+import PhotosUI
 import SwiftUI
 
 struct TransactionView: View {
@@ -12,7 +13,10 @@ struct TransactionView: View {
     let transactions: TransactionStore
 
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
     @State private var isScanning = false
+    @State private var pickedItem: PhotosPickerItem?
+    @State private var pickedImage: UIImage?
     @State private var toast: ToastMessage?
     #if DEBUG
     @State private var showsShareDemo = false
@@ -21,16 +25,26 @@ struct TransactionView: View {
     var body: some View {
         NavigationStack {
             home
-                .toast($toast)
+                .toast($toast) { message in
+                    // "Try again" di toast foto gagal (desain 08)
+                    if message == .photoNotUploaded { transactions.retryFailedPhotos() }
+                }
+                .onChange(of: transactions.failedPhotoIds) { old, new in
+                    if new.count > old.count { toast = .photoNotUploaded }
+                }
+                // Gambar struk yang dipilih langsung dibaca (desain 02)
+                .onChange(of: pickedItem) {
+                    Task { await openPickedImage() }
+                }
                 // Kirim pembayaran yang disimpan lewat Share Extension ke server
                 .onAppear { transactions.uploadSharedPayments() }
                 .onChange(of: scenePhase) {
                     if scenePhase == .active { transactions.uploadSharedPayments() }
                 }
                 .navigationDestination(isPresented: $isScanning) {
-                    ReceiptDetailsView(pairing: pairing) { record in
-                        add(record)
-                        toast = .saved(partnerName: pairing.partnerName)
+                    ReceiptDetailsView(pairing: pairing, image: pickedImage) { record in
+                        transactions.add(record, photo: pickedImage)
+                        showSavedToast()
                     }
                 }
                 #if DEBUG
@@ -44,7 +58,9 @@ struct TransactionView: View {
                 }
                 .navigationDestination(for: UUID.self) { id in
                     if let record = transactions.records.first(where: { $0.id == id }) {
-                        ExpenseDetailView(record: record, pairing: pairing) { transactions.update($0) }
+                        ExpenseDetailView(record: record, pairing: pairing, transactions: transactions) {
+                            transactions.update($0)
+                        }
                     }
                 }
         }
@@ -52,6 +68,21 @@ struct TransactionView: View {
 
     private func add(_ record: TransactionRecord) {
         transactions.add(record)
+        showSavedToast()
+    }
+
+    // Offline: tetap tersimpan dan terkirim nanti (desain 11). Online: partner dikabari (desain 05)
+    private func showSavedToast() {
+        toast = network?.isOnline == false ? .offline : .saved(partnerName: pairing.partnerName)
+    }
+
+    private func openPickedImage() async {
+        guard let pickedItem else { return }
+        defer { self.pickedItem = nil }
+        guard let data = try? await pickedItem.loadTransferable(type: Data.self),
+              let image = UIImage(data: data) else { return }
+        pickedImage = image
+        isScanning = true
     }
 
     // Contoh: "42% this month" artinya 42% dari income berdua sudah terpakai
@@ -103,11 +134,10 @@ struct TransactionView: View {
         .background(Color(.background))
     }
 
+    // Pilih screenshot bukti bayar dari Photos. Kamera scanner (frame "Scanner" di Figma)
+    // menyusul bersama pembacaan struk otomatis
     private var scanButton: some View {
-        Button {
-            // Sementara langsung ke hasil baca dummy, nanti pilih atau foto struk dulu
-            isScanning = true
-        } label: {
+        PhotosPicker(selection: $pickedItem, matching: .images) {
             HStack(spacing: 14) {
                 Image(systemName: "viewfinder")
                     .font(.system(size: 20, weight: .medium))
@@ -124,7 +154,6 @@ struct TransactionView: View {
         // Tahan tombolnya buat nyoba flow share dari app bank
         .contextMenu {
             Button("Simulate share from bank app") { showsShareDemo = true }
-            // Dua toast ini belum punya pemicu asli karena upload dan cek koneksi belum ada
             Button("Show upload failed toast") { toast = .photoNotUploaded }
             Button("Show offline toast") { toast = .offline }
         }

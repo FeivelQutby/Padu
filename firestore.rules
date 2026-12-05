@@ -143,14 +143,31 @@ service cloud.firestore {
         && request.resource.data.role in ['husband', 'wife']
         && validTransaction(request.resource.data);
 
-      // Either partner may correct the details, but not who recorded it or which pair it belongs to.
+      // Only the person who recorded it may edit it; the partner sees it read-only (Epic 3, 07).
+      // Who recorded it and which pair it belongs to can't change.
       allow update: if signedIn()
-        && me() in resource.data.memberIds
+        && resource.data.authorId == me()
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['title', 'amountIdr', 'date', 'category', 'note', 'hasPhoto', 'updatedAt'])
         && validTransaction(request.resource.data);
 
       allow delete: if signedIn() && resource.data.authorId == me();
+    }
+
+    // ---------------------------------------------------------------- receiptPhotos
+    // One compressed receipt photo per record, readable by both partners.
+    // Removed after the next month's recap by the person who recorded it.
+    match /receiptPhotos/{recordId} {
+      allow read: if signedIn() && me() in resource.data.memberIds;
+
+      allow create, update: if signedIn()
+        && request.resource.data.authorId == me()
+        && request.resource.data.memberIds == get(pairPath(request.resource.data.pairId)).data.memberIds
+        && request.resource.data.jpeg is bytes
+        && request.resource.data.jpeg.size() <= 900 * 1024;
+
+      // Deleting a photo that doesn't exist is allowed, so batches never fail on it
+      allow delete: if signedIn() && (resource == null || resource.data.authorId == me());
     }
 
     // ---------------------------------------------------------------- inviteCodes

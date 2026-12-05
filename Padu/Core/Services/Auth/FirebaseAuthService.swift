@@ -22,7 +22,27 @@ final class FirebaseAuthService: AuthService {
 
     func currentUser() async -> AppUser? {
         guard isConfigured else { return nil }
+        await useSharedKeychain()
         return Auth.auth().currentUser.map(AppUser.init(firebaseUser:))
+    }
+
+    /// Simpan login di keychain bersama, supaya Share Extension bisa langsung kirim ke server.
+    /// User yang sudah login sebelum update ini dipindahkan sekali, jadi nggak perlu login ulang.
+    private func useSharedKeychain() async {
+        guard let group = SharedKeychain.accessGroup else { return }
+        let auth = Auth.auth()
+        let migratedKey = "sharedKeychainMigrated"
+        let existingUser = UserDefaults.standard.bool(forKey: migratedKey) ? nil : auth.currentUser
+
+        do {
+            try auth.useUserAccessGroup(group)
+        } catch {
+            return
+        }
+        if auth.currentUser == nil, let existingUser {
+            try? await auth.updateCurrentUser(existingUser)
+        }
+        UserDefaults.standard.set(true, forKey: migratedKey)
     }
 
     func signIn(email: String, password: String) async throws -> AppUser {

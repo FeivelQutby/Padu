@@ -300,8 +300,16 @@ final class PairingStore {
 
     // Info yang dibagikan ke Share Extension
     func paymentContext(isSignedIn: Bool) -> PaymentContext {
-        PaymentContext(userName: userName, userRole: userRole, partnerName: partnerName,
-                       isPaired: isPaired && isSignedIn)
+        let completePair = pair?.isComplete == true ? pair : nil
+        return PaymentContext(
+            userName: userName,
+            userRole: userRole,
+            partnerName: partnerName,
+            isPaired: isPaired && isSignedIn,
+            userId: isSignedIn ? userId : nil,
+            pairId: completePair?.id,
+            memberIds: completePair?.memberIds
+        )
     }
 
     // MARK: - Listener

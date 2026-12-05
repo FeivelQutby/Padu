@@ -12,6 +12,8 @@ final class AppContainer {
     let pairingService: any PairingService
     let transactionService: any TransactionService
     let session: SessionStore
+    let notifier = LocalNotifier()
+    let network = NetworkMonitor()
 
     init(
         authService: any AuthService,
@@ -41,7 +43,7 @@ final class AppContainer {
     }
 
     func makeTransactionStore() -> TransactionStore {
-        TransactionStore(service: transactionService)
+        TransactionStore(service: transactionService, notifier: notifier)
     }
 
     func makeSocialSignInViewModel() -> SocialSignInViewModel {
