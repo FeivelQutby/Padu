@@ -37,7 +37,12 @@ final class AppleSignInClient {
               let idToken = String(data: tokenData, encoding: .utf8) else {
             throw AuthError.unknown
         }
-        return AppleCredential(idToken: idToken, rawNonce: rawNonce, fullName: appleCredential.fullName)
+        return AppleCredential(
+            idToken: idToken,
+            rawNonce: rawNonce,
+            fullName: appleCredential.fullName,
+            authorizationCode: appleCredential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
+        )
     }
 }
 

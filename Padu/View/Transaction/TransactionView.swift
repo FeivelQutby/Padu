@@ -5,14 +5,18 @@
 //  Created by Feivel Qutby on 02/12/26.
 //
 
+import PhotosUI
 import SwiftUI
 
 struct TransactionView: View {
     let pairing: PairingStore
+    let transactions: TransactionStore
 
     @Environment(\.scenePhase) private var scenePhase
-    @State private var records = TransactionRecord.samples
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
     @State private var isScanning = false
+    @State private var pickedItem: PhotosPickerItem?
+    @State private var pickedImage: UIImage?
     @State private var toast: ToastMessage?
     #if DEBUG
     @State private var showsShareDemo = false
@@ -21,16 +25,26 @@ struct TransactionView: View {
     var body: some View {
         NavigationStack {
             home
-                .toast($toast)
-                // Ambil pembayaran yang disimpan lewat Share Extension
-                .onAppear(perform: importSharedPayments)
+                .toast($toast) { message in
+                    // "Try again" di toast foto gagal (desain 08)
+                    if message == .photoNotUploaded { transactions.retryFailedPhotos() }
+                }
+                .onChange(of: transactions.failedPhotoIds) { old, new in
+                    if new.count > old.count { toast = .photoNotUploaded }
+                }
+                // Gambar struk yang dipilih langsung dibaca (desain 02)
+                .onChange(of: pickedItem) {
+                    Task { await openPickedImage() }
+                }
+                // Kirim pembayaran yang disimpan lewat Share Extension ke server
+                .onAppear { transactions.uploadSharedPayments() }
                 .onChange(of: scenePhase) {
-                    if scenePhase == .active { importSharedPayments() }
+                    if scenePhase == .active { transactions.uploadSharedPayments() }
                 }
                 .navigationDestination(isPresented: $isScanning) {
-                    ReceiptDetailsView(pairing: pairing) { record in
-                        add(record)
-                        toast = .saved(partnerName: pairing.partnerName)
+                    ReceiptDetailsView(pairing: pairing, image: pickedImage) { record in
+                        transactions.add(record, photo: pickedImage)
+                        showSavedToast()
                     }
                 }
                 #if DEBUG
@@ -39,44 +53,45 @@ struct TransactionView: View {
                 }
                 #endif
                 .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: ExpenseListRoute.self) { route in
+                    ExpenseListView(route: route, transactions: transactions)
+                }
                 .navigationDestination(for: UUID.self) { id in
-                    if let record = records.first(where: { $0.id == id }) {
-                        ExpenseDetailView(record: record, pairing: pairing, onSave: update)
+                    if let record = transactions.records.first(where: { $0.id == id }) {
+                        ExpenseDetailView(record: record, pairing: pairing, transactions: transactions) {
+                            transactions.update($0)
+                        }
                     }
                 }
         }
     }
 
-    private func update(_ record: TransactionRecord) {
-        guard let index = records.firstIndex(where: { $0.id == record.id }) else { return }
-        records[index] = record
-        // Data contoh nggak ikut disimpan
-        if PaymentStore.contains(record.id) {
-            PaymentStore.save(record)
-        }
-    }
-
     private func add(_ record: TransactionRecord) {
-        PaymentStore.save(record)
-        withAnimation { records.insert(record, at: 0) }
-        finishUpload(record.id)
+        transactions.add(record)
+        showSavedToast()
     }
 
-    private func importSharedPayments() {
-        let stored = PaymentStore.load()
-        let others = records.filter { record in !stored.contains { $0.id == record.id } }
-        records = stored + others
-        stored.filter(\.isUploading).forEach { finishUpload($0.id) }
+    // Offline: tetap tersimpan dan terkirim nanti (desain 11). Online: partner dikabari (desain 05)
+    private func showSavedToast() {
+        toast = network?.isOnline == false ? .offline : .saved(partnerName: pairing.partnerName)
     }
 
-    // Pura-pura upload fotonya selesai
-    private func finishUpload(_ id: UUID) {
-        Task {
-            try? await Task.sleep(for: .seconds(5))
-            guard let index = records.firstIndex(where: { $0.id == id }) else { return }
-            records[index].isUploading = false
-            PaymentStore.save(records[index])
+    private func openPickedImage() async {
+        guard let pickedItem else { return }
+        defer { self.pickedItem = nil }
+        guard let data = try? await pickedItem.loadTransferable(type: Data.self),
+              let image = UIImage(data: data) else { return }
+        pickedImage = image
+        isScanning = true
+    }
+
+    // Contoh: "42% this month" artinya 42% dari income berdua sudah terpakai
+    private var trendText: String {
+        let combinedIncome = pairing.userIncome + pairing.partnerIncome
+        guard let percent = transactions.percentOfIncome(combinedIncome: combinedIncome) else {
+            return "This month"
         }
+        return "\(percent)% this month"
     }
 
     private var home: some View {
@@ -84,9 +99,8 @@ struct TransactionView: View {
             VStack(spacing: 26) {
                 if pairing.isPaired {
                     TransactionHeader(
-                        bankName: "Blu",
-                        totalSpent: "Rp520.000",
-                        trend: "57% this month",
+                        totalSpent: TransactionRecord.rupiah(transactions.spentThisMonth),
+                        trend: trendText,
                         userName: pairing.userName,
                         userRole: pairing.userRole
                     )
@@ -120,11 +134,10 @@ struct TransactionView: View {
         .background(Color(.background))
     }
 
+    // Pilih screenshot bukti bayar dari Photos. Kamera scanner (frame "Scanner" di Figma)
+    // menyusul bersama pembacaan struk otomatis
     private var scanButton: some View {
-        Button {
-            // Sementara langsung ke hasil baca dummy, nanti pilih atau foto struk dulu
-            isScanning = true
-        } label: {
+        PhotosPicker(selection: $pickedItem, matching: .images) {
             HStack(spacing: 14) {
                 Image(systemName: "viewfinder")
                     .font(.system(size: 20, weight: .medium))
@@ -141,7 +154,6 @@ struct TransactionView: View {
         // Tahan tombolnya buat nyoba flow share dari app bank
         .contextMenu {
             Button("Simulate share from bank app") { showsShareDemo = true }
-            // Dua toast ini belum punya pemicu asli karena upload dan cek koneksi belum ada
             Button("Show upload failed toast") { toast = .photoNotUploaded }
             Button("Show offline toast") { toast = .offline }
         }
@@ -169,15 +181,18 @@ struct TransactionView: View {
 
                 Spacer()
 
-                Button("View All") {
-                    // TODO: buka daftar lengkap
-                }
+                NavigationLink("View All", value: ExpenseListRoute.all)
                 .font(.plusJakarta(16))
                 .foregroundStyle(Color(.labelSecondary))
                 .buttonStyle(.plain)
             }
 
-            ForEach(records) { record in
+            if transactions.records.isEmpty {
+                EmptyExpensesCard(partnerName: pairing.partnerName, isPaired: true)
+            }
+
+            // Lima terbaru, sisanya lewat "View All"
+            ForEach(transactions.records.prefix(5)) { record in
                 NavigationLink(value: record.id) {
                     TransactionRow(record: record)
                 }
@@ -188,5 +203,5 @@ struct TransactionView: View {
 }
 
 #Preview {
-    TransactionView(pairing: PairingStore())
+    TransactionView(pairing: PairingStore(), transactions: TransactionStore())
 }

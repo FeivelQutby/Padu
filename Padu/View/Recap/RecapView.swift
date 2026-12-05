@@ -7,158 +7,132 @@
 
 import SwiftUI
 
-enum RecapRoute: Hashable {
-    // payee nil berarti semua pengeluaran di bulan itu
-    case expenses(payee: String?)
-    case expense(UUID)
-}
-
+// Ringkasan bulanan berdua (desain 02 Recap dan 04 Recap empty)
 struct RecapView: View {
     let pairing: PairingStore
+    let transactions: TransactionStore
 
-    // Sementara data contoh, nanti diganti transaksi asli
-    @State private var records = RecapSample.records
-    @State private var month = Date.now.startOfMonth
+    @State private var selectedMonth = Calendar.current.startOfMonth(for: .now)
 
-    private let months = (-2...6).map { Date.now.startOfMonth.addingMonths($0) }
-
-    private var recap: MonthlyRecap {
-        recap(for: month)
+    private var currentMonth: Date {
+        Calendar.current.startOfMonth(for: .now)
     }
 
-    private func recap(for month: Date) -> MonthlyRecap {
-        MonthlyRecap(month: month, records: records, incomes: RecapSample.incomes)
+    private var recap: MonthlyRecap {
+        MonthlyRecap(
+            records: transactions.records,
+            month: selectedMonth,
+            combinedIncome: pairing.userIncome + pairing.partnerIncome
+        )
+    }
+
+    // Dari catatan paling awal (minimal 2 bulan ke belakang) sampai 4 bulan ke depan
+    private var months: [Date] {
+        let calendar = Calendar.current
+        let twoMonthsAgo = calendar.date(byAdding: .month, value: -2, to: currentMonth) ?? currentMonth
+        let earliestRecord = transactions.records.map(\.date).min().map(calendar.startOfMonth(for:))
+        let start = min(earliestRecord ?? twoMonthsAgo, twoMonthsAgo)
+        let end = calendar.date(byAdding: .month, value: 4, to: currentMonth) ?? currentMonth
+
+        var months: [Date] = []
+        var month = start
+        while month <= end {
+            months.append(month)
+            guard let next = calendar.date(byAdding: .month, value: 1, to: month) else { break }
+            month = next
+        }
+        return months
     }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 14) {
-                header
-                MonthStrip(months: months, selection: $month)
+            ScrollView {
+                VStack(spacing: 24) {
+                    Text("Monthly Recap")
+                        .font(.plusJakarta(17, .bold))
+                        .foregroundStyle(Color(ColorResource.label))
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.top, 12)
 
-                if recap.isEmpty {
-                    emptyState
-                } else {
-                    content
+                    MonthStrip(months: months, currentMonth: currentMonth, selection: $selectedMonth)
+
+                    if recap.isEmpty {
+                        RecapEmptyView()
+                            .padding(.top, 120)
+                    } else {
+                        content
+                    }
                 }
+                .padding(.bottom, 24)
             }
+            .scrollIndicators(.hidden)
             .background(Color(.background))
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: RecapRoute.self, destination: destination)
-        }
-    }
-
-    private var header: some View {
-        Text("Monthly Recap")
-            .font(.plusJakarta(18, .bold))
-            .foregroundStyle(Color(ColorResource.label))
-            .accessibilityAddTraits(.isHeader)
-            .frame(maxWidth: .infinity)
-            .frame(height: 44)
-            .overlay(alignment: .trailing) {
-                if !recap.isEmpty { monthMenu }
+            .navigationDestination(for: ExpenseListRoute.self) { route in
+                ExpenseListView(route: route, transactions: transactions)
             }
-            .padding(.horizontal, 16)
-    }
-
-    // Lompat ke bulan yang sudah ada recap-nya
-    private var monthMenu: some View {
-        Menu {
-            Picker("Month", selection: $month) {
-                ForEach(months.filter { !recap(for: $0).isEmpty }.reversed(), id: \.self) { item in
-                    Text("\(item.monthText(.wide)) \(item.yearText)").tag(item)
+            .navigationDestination(for: UUID.self) { id in
+                if let record = transactions.records.first(where: { $0.id == id }) {
+                    ExpenseDetailView(record: record, pairing: pairing, transactions: transactions) {
+                            transactions.update($0)
+                        }
                 }
             }
-        } label: {
-            Image(systemName: "calendar")
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(Color(ColorResource.label))
-                .frame(width: 44, height: 44)
-                .background(Color(.surface), in: .circle)
-                .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
         }
-        .accessibilityLabel("Choose month")
     }
 
     private var content: some View {
-        let previous = recap(for: month.addingMonths(-1))
-
-        return ScrollView {
-            VStack(spacing: 20) {
-                TotalExpensesCard(recap: recap, previous: previous)
-                CombinedIncomeCard(recap: recap, previous: previous)
-                CategorySpendCard(recap: recap)
-                WhoPaidCard(recap: recap)
-                TopPayeesCard(payees: recap.topPayees)
-
-                NavigationLink(value: RecapRoute.expenses(payee: nil)) {
-                    Text(recap.expenses.count == 1 ? "See 1 expense" : "See all \(recap.expenses.count) expenses")
-                        .font(.plusJakarta(17, .bold))
-                        .foregroundStyle(Color(.onBrand))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 54)
-                        .background(Color(.brand), in: .capsule)
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 16)
-        }
-        .scrollIndicators(.hidden)
-        // Ganti bulan mulai lagi dari atas
-        .id(month)
-    }
-
-    private var emptyState: some View {
         VStack(spacing: 24) {
+            RecapExpensesCard(recap: recap)
+            RecapIncomeCard(pairing: pairing)
+            CategorySpendCard(recap: recap)
+            WhoPaidCard(recap: recap, pairing: pairing)
+            TopPayeesCard(recap: recap)
+
+            NavigationLink(value: ExpenseListRoute.month(recap.month)) {
+                Text(recap.expenses.count == 1 ? "See 1 expense" : "See all \(recap.expenses.count) expenses")
+                    .font(.plusJakarta(17, .bold))
+                    .foregroundStyle(Color(.onBrand))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 15)
+                    .background(Color(.brand), in: .rect(cornerRadius: 27))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 16)
+    }
+}
+
+// Belum ada pengeluaran di bulan yang dipilih
+struct RecapEmptyView: View {
+    var body: some View {
+        VStack(spacing: 0) {
             Text("0")
-                .font(.plusJakarta(24, .bold))
-                .foregroundStyle(Color(ColorResource.label))
-                .frame(width: 88, height: 88)
-                .background(Color(.essential), in: .circle)
+                .font(.plusJakarta(22, .bold))
+                .foregroundStyle(Color(.brand))
+                .frame(width: 72, height: 72)
+                .background(Color(.accentSoft), in: .circle)
                 .accessibilityHidden(true)
 
-            VStack(spacing: 14) {
-                Text("No recap yet")
-                    .font(.plusJakarta(22, .bold))
-                    .foregroundStyle(Color(ColorResource.label))
-                Text(emptyMessage)
-                    .font(.plusJakarta(16))
-                    .foregroundStyle(Color(.labelSecondary))
-                    .multilineTextAlignment(.center)
-            }
+            Text("No recap yet")
+                .font(.plusJakarta(20, .bold))
+                .foregroundStyle(Color(ColorResource.label))
+                .padding(.top, 20)
+
+            Text("Your recap appears after you and your partner record expenses this month.")
+                .font(.plusJakarta(15))
+                .foregroundStyle(Color(.labelSecondary))
+                .multilineTextAlignment(.center)
+                .padding(.top, 8)
+                .padding(.horizontal, 48)
         }
-        .padding(.horizontal, 48)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private var emptyMessage: String {
-        let period = month == Date.now.startOfMonth ? "this month" : "in \(month.monthText(.wide))"
-        return "Your recap appears after you and your partner record expenses \(period)."
-    }
-
-    @ViewBuilder
-    private func destination(_ route: RecapRoute) -> some View {
-        switch route {
-        case .expenses(let payee):
-            RecapExpensesView(
-                title: payee ?? "\(month.monthText(.wide)) \(month.yearText)",
-                expenses: recap.expenses.filter { payee == nil || $0.title == payee }
-            )
-        case .expense(let id):
-            if let record = records.first(where: { $0.id == id }) {
-                ExpenseDetailView(record: record, pairing: pairing, onSave: update)
-            }
-        }
-    }
-
-    private func update(_ record: TransactionRecord) {
-        guard let index = records.firstIndex(where: { $0.id == record.id }) else { return }
-        records[index] = record
     }
 }
 
 #Preview {
-    RecapView(pairing: PairingStore())
+    RecapView(pairing: PairingStore(), transactions: TransactionStore())
+}
+
+#Preview("Empty") {
+    RecapEmptyView()
 }

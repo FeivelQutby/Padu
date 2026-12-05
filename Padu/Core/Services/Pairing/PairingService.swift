@@ -35,6 +35,13 @@ protocol PairingService: AnyObject {
     /// Leaves the pair. The partner keeps the pair and its invite code.
     func leavePair(pairId: String, userId: String) async throws
 
+    /// Proposes a new recap date. It takes effect when the partner agrees,
+    /// or after `Pair.recapReplyWindow` with no reply.
+    func proposeRecapDate(_ date: Date, pairId: String, userId: String) async throws
+
+    /// Agrees to (`accept: true`) or declines the pending recap date proposal.
+    func resolveRecapProposal(pairId: String, accept: Bool) async throws
+
     /// Removes everything stored for this user. Call before deleting the account.
     func deleteUserData(userId: String, pairId: String?) async throws
 }

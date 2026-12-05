@@ -35,13 +35,13 @@ struct ReceiptPhotoCard: View {
     }
 }
 
-// Kalau belum ada fotonya, pakai image set "receiptSample" atau ikon
+// Kalau belum ada fotonya (masih dimuat atau nggak ada), tampil ikon struk
 struct ReceiptThumbnail: View {
     var image: UIImage?
     var iconSize: CGFloat = 28
 
     var body: some View {
-        if let image = image ?? UIImage(named: "receiptSample") {
+        if let image {
             // Color.clear yang nentuin ukuran, jadi foto nggak mendorong layout
             Color.clear
                 .overlay {

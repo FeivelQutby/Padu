@@ -10,6 +10,8 @@ import SwiftUI
 // Konfirmasi struk di dalam app Padu
 struct ReceiptDetailsView: View {
     let pairing: PairingStore
+    // Screenshot bukti bayar yang dipilih user
+    var image: UIImage?
     var onSave: (TransactionRecord) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -23,7 +25,8 @@ struct ReceiptDetailsView: View {
                 ReceiptPhotoCard(
                     message: draft.isReading
                         ? "Reading the amount and payee from this receipt…"
-                        : "Shared from your payment app. The photo is saved and your partner can view it."
+                        : "Shared from your payment app. The photo is saved and your partner can view it.",
+                    image: image
                 )
                 .padding(.horizontal, 16)
 
@@ -73,6 +76,6 @@ struct ReceiptDetailsView: View {
 
 #Preview {
     NavigationStack {
-        ReceiptDetailsView(pairing: PairingStore(), onSave: { _ in })
+        ReceiptDetailsView(pairing: PairingStore(), image: nil, onSave: { _ in })
     }
 }

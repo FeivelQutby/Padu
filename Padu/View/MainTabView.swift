@@ -10,6 +10,7 @@ import SwiftUI
 struct MainTabView: View {
     let session: SessionStore
     let pairing: PairingStore
+    let transactions: TransactionStore
 
     enum Page {
         case transaction, recap, manage
@@ -22,19 +23,19 @@ struct MainTabView: View {
     var body: some View {
         TabView(selection: $selection) {
             Tab(value: Page.transaction) {
-                TransactionView(pairing: pairing)
+                TransactionView(pairing: pairing, transactions: transactions)
             } label: {
                 tabLabel("Transaction", page: .transaction,
                          selected: "creditcard.fill", unselected: "creditcard")
             }
             Tab(value: Page.recap) {
-                RecapView(pairing: pairing)
+                RecapView(pairing: pairing, transactions: transactions)
             } label: {
                 tabLabel("Recap", page: .recap,
                          selected: "calendar.badge", unselected: "calendar")
             }
             Tab(value: Page.manage) {
-                ManageView(session: session, pairing: pairing, onInvite: onInvite)
+                ManageView(session: session, pairing: pairing, transactions: transactions, onInvite: onInvite)
             } label: {
                 tabLabel("Manage", page: .manage,
                          selected: "sun.max", unselected: "sun.min")
@@ -57,6 +58,6 @@ struct MainTabView: View {
 #Preview {
     @Previewable @State var page = MainTabView.Page.transaction
 
-    MainTabView(session: AppContainer.live().session, pairing: PairingStore(),
+    MainTabView(session: AppContainer.live().session, pairing: PairingStore(), transactions: TransactionStore(),
                 selection: $page, onInvite: {})
 }

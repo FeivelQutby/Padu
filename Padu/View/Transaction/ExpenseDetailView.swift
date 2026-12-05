@@ -9,16 +9,30 @@ import SwiftUI
 
 struct ExpenseDetailView: View {
     let pairing: PairingStore
+    let transactions: TransactionStore
     var onSave: (TransactionRecord) -> Void
 
     @Environment(\.dismiss) private var dismiss
     // Salinan yang diedit, baru ditulis balik ke daftar waktu Save
     @State private var record: TransactionRecord
+    @State private var photo: UIImage?
+    @State private var showsFullPhoto = false
 
-    init(record: TransactionRecord, pairing: PairingStore, onSave: @escaping (TransactionRecord) -> Void) {
+    init(
+        record: TransactionRecord,
+        pairing: PairingStore,
+        transactions: TransactionStore,
+        onSave: @escaping (TransactionRecord) -> Void
+    ) {
         self.pairing = pairing
+        self.transactions = transactions
         self.onSave = onSave
         _record = State(initialValue: record)
+    }
+
+    // Catatan partner cuma bisa dilihat (desain 07)
+    private var isReadOnly: Bool {
+        !transactions.isMine(record)
     }
 
     private var screenTitle: String {
@@ -30,32 +44,39 @@ struct ExpenseDetailView: View {
             VStack(alignment: .leading, spacing: 28) {
                 // Pemasukan nggak punya struk dan kategori
                 if !record.isIncome {
-                    ReceiptCard(record: record)
+                    ReceiptCard(record: record, image: photo) {
+                        showsFullPhoto = true
+                    }
+                    .padding(.horizontal, 16)
+                }
+
+                Group {
+                    PaymentFields(amount: amount, payee: payee, date: date,
+                                  payeeLabel: record.isIncome ? "Source" : "Paid to")
+                        .padding(.horizontal, 16)
+
+                    if !record.isIncome {
+                        VStack(alignment: .leading, spacing: 14) {
+                            FormSectionTitle(title: "Category")
+                                .padding(.horizontal, 16)
+                            CategoryChips(selection: $record.category, inset: 16, height: 56)
+                        }
+                    }
+
+                    NoteSection(note: $record.note)
                         .padding(.horizontal, 16)
                 }
+                .disabled(isReadOnly)
 
-                PaymentFields(amount: amount, payee: payee, date: date,
-                              payeeLabel: record.isIncome ? "Source" : "Paid to")
-                    .padding(.horizontal, 16)
-
-                if !record.isIncome {
-                    VStack(alignment: .leading, spacing: 14) {
-                        FormSectionTitle(title: "Category")
-                            .padding(.horizontal, 16)
-                        CategoryChips(selection: $record.category, inset: 16, height: 56)
+                if !isReadOnly {
+                    SaveFooter(partnerName: pairing.partnerName, partnerRole: pairing.partnerRole,
+                               title: record.isIncome ? "Save income" : "Save expense") {
+                        onSave(record)
+                        dismiss()
                     }
-                }
-
-                NoteSection(note: $record.note)
                     .padding(.horizontal, 16)
-
-                SaveFooter(partnerName: pairing.partnerName, partnerRole: pairing.partnerRole,
-                           title: record.isIncome ? "Save income" : "Save expense") {
-                    onSave(record)
-                    dismiss()
+                    .padding(.top, 20)
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 20)
             }
             .padding(.top, 16)
             .padding(.bottom, 16)
@@ -74,6 +95,14 @@ struct ExpenseDetailView: View {
         }
         .toolbar(.hidden, for: .tabBar)
         .tint(Color(.brand))
+        .task(id: record.hasPhoto) {
+            photo = await transactions.photo(for: record)
+        }
+        .fullScreenCover(isPresented: $showsFullPhoto) {
+            if let photo {
+                FullScreenPhotoView(image: photo)
+            }
+        }
     }
 
     private var amount: Binding<Int?> {
@@ -100,12 +129,14 @@ struct ExpenseDetailView: View {
 
 #Preview("Expense") {
     NavigationStack {
-        ExpenseDetailView(record: TransactionRecord.samples[0], pairing: PairingStore(), onSave: { _ in })
+        ExpenseDetailView(record: TransactionRecord.samples[0], pairing: PairingStore(),
+                          transactions: TransactionStore(), onSave: { _ in })
     }
 }
 
 #Preview("Photo removed") {
     NavigationStack {
-        ExpenseDetailView(record: TransactionRecord.samples[2], pairing: PairingStore(), onSave: { _ in })
+        ExpenseDetailView(record: TransactionRecord.samples[2], pairing: PairingStore(),
+                          transactions: TransactionStore(), onSave: { _ in })
     }
 }

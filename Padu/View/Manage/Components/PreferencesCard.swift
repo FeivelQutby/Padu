@@ -8,7 +8,8 @@
 import SwiftUI
 
 struct PreferencesCard: View {
-    @AppStorage("notifyPartnerPayments") private var notifiesPartnerPayments = true
+    // Disimpan di profil, jadi ikut ke HP lain dan bisa dibaca notifikasi nanti
+    @Bindable var pairing: PairingStore
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -16,8 +17,8 @@ struct PreferencesCard: View {
 
             HStack(spacing: 12) {
                 ManageIcon(name: "bell")
-                text(title: "Partner payments", detail: "Notify me when your partner records a payment")
-                Toggle("Partner payments", isOn: $notifiesPartnerPayments)
+                text(title: "Partner payments", detail: "Notify me when \(partnerName) records a payment")
+                Toggle("Partner payments", isOn: $pairing.notifiesPartnerPayments)
                     .labelsHidden()
                     .tint(Color(.brand))
             }
@@ -28,6 +29,10 @@ struct PreferencesCard: View {
             }
         }
         .manageCard()
+    }
+
+    private var partnerName: String {
+        pairing.isPaired ? pairing.partnerName : "your partner"
     }
 
     private func text(title: String, detail: String) -> some View {
@@ -44,7 +49,7 @@ struct PreferencesCard: View {
 }
 
 #Preview {
-    PreferencesCard()
+    PreferencesCard(pairing: PairingStore())
         .padding()
         .background(Color(.background))
 }

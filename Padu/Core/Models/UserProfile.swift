@@ -11,4 +11,9 @@ struct UserProfile: Identifiable, Equatable, Sendable {
     /// The pair this person belongs to. Every user gets their own pair (with an invite code)
     /// until a partner joins it, or until they join someone else's pair.
     var pairId: String?
+    /// Banks and e-wallets picked during register, e.g. ["BCA", "GoPay"].
+    /// Used later to match shared receipts.
+    var banks: [String] = []
+    /// "Partner payments" in Manage. Read by push notifications once they exist.
+    var notifyPartnerPayments = true
 }

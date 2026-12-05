@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAM_ID.com.padu.Padu"],
+        "components": [
+          {
+            "/": "/join/*",
+            "comment": "Partner invite links open the Padu app"
+          }
+        ]
+      }
+    ]
+  }
+}

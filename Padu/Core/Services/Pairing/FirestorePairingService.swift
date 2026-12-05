@@ -45,6 +45,8 @@ final class FirestorePairingService: PairingService {
                 "name": profile.name,
                 "role": profile.role.rawValue,
                 "incomeIdr": profile.incomeIdr,
+                "banks": profile.banks,
+                "notifyPartnerPayments": profile.notifyPartnerPayments,
                 "updatedAt": FieldValue.serverTimestamp()
             ], forDocument: profiles(db).document(profile.id), merge: true)
 
@@ -223,6 +225,42 @@ final class FirestorePairingService: PairingService {
         }
     }
 
+    // MARK: - Recap date
+
+    func proposeRecapDate(_ date: Date, pairId: String, userId: String) async throws {
+        do {
+            try await pairs(database()).document(pairId).updateData([
+                "proposedRecapDate": Timestamp(date: date),
+                "recapProposedBy": userId,
+                "recapProposedAt": FieldValue.serverTimestamp()
+            ])
+        } catch {
+            throw PairingError(firestoreError: error)
+        }
+    }
+
+    func resolveRecapProposal(pairId: String, accept: Bool) async throws {
+        let db = try database()
+        let pairRef = pairs(db).document(pairId)
+
+        _ = try await transact(db) { transaction in
+            // Pakai usulan yang ada di server saat ini, bukan yang terakhir dilihat di layar
+            guard let pair = Pair(snapshot: try transaction.getDocument(pairRef)),
+                  let proposed = pair.proposedRecapDate else { return "done" }
+
+            var fields: [AnyHashable: Any] = [
+                "proposedRecapDate": FieldValue.delete(),
+                "recapProposedBy": FieldValue.delete(),
+                "recapProposedAt": FieldValue.delete()
+            ]
+            if accept {
+                fields["recapDate"] = Timestamp(date: proposed)
+            }
+            transaction.updateData(fields, forDocument: pairRef)
+            return "done"
+        }
+    }
+
     func deleteUserData(userId: String, pairId: String?) async throws {
         if let pairId {
             try await leavePair(pairId: pairId, userId: userId)
@@ -306,7 +344,9 @@ private extension UserProfile {
             name: name,
             role: PartnerRole(rawValue: data["role"] as? String ?? "") ?? .husband,
             incomeIdr: (data["incomeIdr"] as? NSNumber)?.intValue ?? 0,
-            pairId: data["pairId"] as? String
+            pairId: data["pairId"] as? String,
+            banks: data["banks"] as? [String] ?? [],
+            notifyPartnerPayments: data["notifyPartnerPayments"] as? Bool ?? true
         )
     }
 }
@@ -324,7 +364,11 @@ private extension Pair {
             inviteCode: inviteCode,
             createdBy: data["createdBy"] as? String ?? "",
             pairedAt: (data["pairedAt"] as? Timestamp)?.dateValue(),
-            inviteSharedAt: (data["inviteSharedAt"] as? Timestamp)?.dateValue()
+            inviteSharedAt: (data["inviteSharedAt"] as? Timestamp)?.dateValue(),
+            recapDate: (data["recapDate"] as? Timestamp)?.dateValue(),
+            proposedRecapDate: (data["proposedRecapDate"] as? Timestamp)?.dateValue(),
+            recapProposedBy: data["recapProposedBy"] as? String,
+            recapProposedAt: (data["recapProposedAt"] as? Timestamp)?.dateValue()
         )
     }
 }

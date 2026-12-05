@@ -10,6 +10,14 @@ import SwiftUI
 // Penjelasan kenapa daftar pengeluaran masih kosong
 struct EmptyExpensesCard: View {
     let partnerName: String
+    // true: sudah berpasangan tapi belum ada yang dicatat
+    var isPaired = false
+
+    private var message: String {
+        isPaired
+            ? "Scan a receipt, or share one from your bank app. Everything you and \(partnerName) record appears here."
+            : "Once \(partnerName) joins, every payment you and \(partnerName) record appears in this list."
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -24,7 +32,7 @@ struct EmptyExpensesCard: View {
                 .font(.plusJakarta(17, .bold))
                 .padding(.top, 14)
 
-            Text("Once \(partnerName) joins, every payment you and \(partnerName) record appears in this list.")
+            Text(message)
                 .font(.plusJakarta(16))
                 .padding(.top, 6)
         }

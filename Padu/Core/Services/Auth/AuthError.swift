@@ -12,6 +12,7 @@ enum AuthError: Error, Equatable {
     case accountExistsWithDifferentProvider
     case notSignedIn
     case requiresRecentLogin
+    case differentAccount
     case tooManyRequests
     case network
     /// The user closed the Apple or Google sheet. Not shown as an error.
@@ -36,6 +37,8 @@ extension AuthError: LocalizedError {
             "You're not signed in."
         case .requiresRecentLogin:
             "For your security, please sign out and sign in again before deleting your account."
+        case .differentAccount:
+            "Please confirm with the same account you signed in to Padu with."
         case .tooManyRequests:
             "Too many attempts. Please try again later."
         case .network:

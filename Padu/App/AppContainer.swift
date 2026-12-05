@@ -10,24 +10,40 @@ final class AppContainer {
     let appleSignIn: AppleSignInClient
     let googleSignIn: GoogleSignInClient
     let pairingService: any PairingService
+    let transactionService: any TransactionService
     let session: SessionStore
+    let notifier = LocalNotifier()
+    let network = NetworkMonitor()
 
-    init(authService: any AuthService, pairingService: any PairingService) {
+    init(
+        authService: any AuthService,
+        pairingService: any PairingService,
+        transactionService: any TransactionService
+    ) {
         self.authService = authService
         self.pairingService = pairingService
+        self.transactionService = transactionService
         self.appleSignIn = AppleSignInClient()
         self.googleSignIn = GoogleSignInClient()
-        self.session = SessionStore(authService: authService, googleSignIn: googleSignIn)
+        self.session = SessionStore(authService: authService, appleSignIn: appleSignIn, googleSignIn: googleSignIn)
     }
 
     static func live() -> AppContainer {
-        AppContainer(authService: FirebaseAuthService(), pairingService: FirestorePairingService())
+        AppContainer(
+            authService: FirebaseAuthService(),
+            pairingService: FirestorePairingService(),
+            transactionService: FirestoreTransactionService()
+        )
         // Later, with your own backend:
         // AppContainer(authService: APIAuthService(...), pairingService: APIPairingService(...))
     }
 
     func makePairingStore() -> PairingStore {
         PairingStore(service: pairingService)
+    }
+
+    func makeTransactionStore() -> TransactionStore {
+        TransactionStore(service: transactionService, notifier: notifier)
     }
 
     func makeSocialSignInViewModel() -> SocialSignInViewModel {

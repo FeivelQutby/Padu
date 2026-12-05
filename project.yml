@@ -29,7 +29,7 @@ targets:
       - package: Firebase
         product: FirebaseAuth
       - package: Firebase
-        product: FirebaseFirestore
+        product: FirebaseFirestore # data profil dan pairing
       - package: GoogleSignIn
         product: GoogleSignIn
       - target: PaduShare # Share Extension, ikut ditanam di dalam app
@@ -41,9 +41,17 @@ targets:
         # Ruang bersama dengan Share Extension, harus sama dengan AppGroup.id
         com.apple.security.application-groups:
           - group.com.padu.Padu
+        # Link undangan https://padu-9ad8e.web.app/join/KODE langsung membuka app
+        com.apple.developer.associated-domains:
+          - applinks:padu-9ad8e.web.app
+        # Login dipakai bareng Share Extension (harus sama dengan PaduKeychainGroup)
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.padu.Padu.shared
     info:
       path: Padu/Info.plist
       properties:
+        # Dibaca SharedKeychain.swift. Team ID diisi otomatis waktu build
+        PaduKeychainGroup: $(AppIdentifierPrefix)com.padu.Padu.shared
         # Satu list saja: key yang dobel bakal saling timpa
         CFBundleURLTypes:
           # Link undangan pairing: padu://join/CODE
@@ -92,15 +100,32 @@ targets:
       - ShareExtension
       - Padu/Shared # kode dan warna yang dipakai bareng app
       - Padu/Fonts
+      # Supaya extension bisa langsung kirim ke Firestore
+      - path: Padu/GoogleService-Info.plist
+      - path: Padu/Core/Models/Pair.swift
+      - path: Padu/Core/Services/Transactions/TransactionService.swift
+      - path: Padu/Core/Services/Transactions/FirestoreTransactionService.swift
+      - path: Padu/Core/Services/Device/ReceiptImageCompressor.swift
+    dependencies:
+      - package: Firebase
+        product: FirebaseCore
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseFirestore
     entitlements:
       path: ShareExtension/PaduShare.entitlements
       properties:
         com.apple.security.application-groups:
           - group.com.padu.Padu
+        # Login yang sama dengan app Padu
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.padu.Padu.shared
     info:
       path: ShareExtension/Info.plist
       properties:
         CFBundleDisplayName: Padu
+        PaduKeychainGroup: $(AppIdentifierPrefix)com.padu.Padu.shared
         UIUserInterfaceStyle: Light
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services

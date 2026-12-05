@@ -5,4 +5,5 @@ struct ProfileDraft: Equatable, Sendable {
     var name: String
     var role: PartnerRole
     var incomeIdr: Int
+    var banks: [String]
 }

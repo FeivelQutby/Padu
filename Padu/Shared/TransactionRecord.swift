@@ -20,11 +20,20 @@ struct TransactionRecord: Identifiable, Codable {
     var note = ""
     // false kalau fotonya sudah dihapus setelah recap
     var hasPhoto = true
+    // true selama belum terkirim ke server (misalnya lagi offline)
     var isWaitingToSync = false
+    // true selama baru tersimpan di HP dan belum dikirim app ke server (dari Share Extension)
     var isUploading = false
-    var recordedAt = "Jun 28, 10:22"
     // Buat ngurutin yang terbaru di atas
     var createdAt = Date.now
+    // Akun yang mencatat. nil untuk catatan yang belum pernah dikirim ke server
+    var authorId: String?
+
+    // Kapan dicatat, contoh: 28 Nov, 10:22
+    var recordedAt: String {
+        createdAt.formatted(.dateTime.day().month(.abbreviated)
+            .hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(Self.dateLocale))
+    }
 
     var isIncome: Bool {
         amount > 0
@@ -63,7 +72,7 @@ struct TransactionRecord: Identifiable, Codable {
         Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now
     }
 
-    // Data contoh
+    // Data contoh, cuma buat Preview
     static let samples: [TransactionRecord] = [
         TransactionRecord(title: "Warung Contoh", amount: -85_000, date: today(12, 15),
                           person: "Dimas", role: .husband, note: "Lunch together",

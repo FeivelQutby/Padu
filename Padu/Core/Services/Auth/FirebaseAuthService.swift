@@ -22,7 +22,27 @@ final class FirebaseAuthService: AuthService {
 
     func currentUser() async -> AppUser? {
         guard isConfigured else { return nil }
+        await useSharedKeychain()
         return Auth.auth().currentUser.map(AppUser.init(firebaseUser:))
+    }
+
+    /// Simpan login di keychain bersama, supaya Share Extension bisa langsung kirim ke server.
+    /// User yang sudah login sebelum update ini dipindahkan sekali, jadi nggak perlu login ulang.
+    private func useSharedKeychain() async {
+        guard let group = SharedKeychain.accessGroup else { return }
+        let auth = Auth.auth()
+        let migratedKey = "sharedKeychainMigrated"
+        let existingUser = UserDefaults.standard.bool(forKey: migratedKey) ? nil : auth.currentUser
+
+        do {
+            try auth.useUserAccessGroup(group)
+        } catch {
+            return
+        }
+        if auth.currentUser == nil, let existingUser {
+            try? await auth.updateCurrentUser(existingUser)
+        }
+        UserDefaults.standard.set(true, forKey: migratedKey)
     }
 
     func signIn(email: String, password: String) async throws -> AppUser {
@@ -65,9 +85,38 @@ final class FirebaseAuthService: AuthService {
         }
     }
 
-    func deleteAccount() async throws {
+    func currentProvider() async -> SignInProvider? {
+        guard isConfigured, let user = Auth.auth().currentUser else { return nil }
+        let providers = user.providerData.map(\.providerID)
+        if providers.contains("apple.com") { return .apple }
+        if providers.contains("google.com") { return .google }
+        return .other
+    }
+
+    func deleteAccount(confirmedWith confirmation: AccountConfirmation) async throws {
         guard let user = try auth().currentUser else { throw AuthError.notSignedIn }
         do {
+            switch confirmation {
+            case .apple(let apple):
+                let credential = OAuthProvider.appleCredential(
+                    withIDToken: apple.idToken,
+                    rawNonce: apple.rawNonce,
+                    fullName: apple.fullName
+                )
+                try await user.reauthenticate(with: credential)
+                // App Store rule: deleting an account must also revoke Sign in with Apple
+                if let code = apple.authorizationCode {
+                    try await auth().revokeToken(withAuthorizationCode: code)
+                }
+            case .google(let google):
+                let credential = GoogleAuthProvider.credential(
+                    withIDToken: google.idToken,
+                    accessToken: google.accessToken
+                )
+                try await user.reauthenticate(with: credential)
+            case .none:
+                break
+            }
             try await user.delete()
         } catch {
             throw AuthError(firebaseError: error)
@@ -121,6 +170,8 @@ private extension AuthError {
             self = .accountExistsWithDifferentProvider
         case .requiresRecentLogin:
             self = .requiresRecentLogin
+        case .userMismatch:
+            self = .differentAccount
         case .tooManyRequests:
             self = .tooManyRequests
         case .networkError:

@@ -26,6 +26,11 @@ struct PaymentContext: Codable, Equatable {
     var userRole: PartnerRole
     var partnerName: String
     var isPaired: Bool
+    // Dipakai Share Extension untuk langsung mengirim ke server.
+    // Opsional, supaya data lama yang belum punya field ini tetap terbaca.
+    var userId: String?
+    var pairId: String?
+    var memberIds: [String]?
 
     var partnerRole: PartnerRole {
         userRole == .husband ? .wife : .husband
@@ -88,6 +93,16 @@ enum PaymentStore {
             .filter { $0.pathExtension == "json" }
             .compactMap { try? JSONDecoder().decode(TransactionRecord.self, from: Data(contentsOf: $0)) }
             .sorted { $0.createdAt > $1.createdAt }
+    }
+
+    static func hasPhoto(for id: UUID) -> Bool {
+        guard let url = file(id, "jpg") else { return false }
+        return FileManager.default.fileExists(atPath: url.path)
+    }
+
+    static func deletePhoto(for id: UUID) {
+        guard let url = file(id, "jpg") else { return }
+        try? FileManager.default.removeItem(at: url)
     }
 
     static func photo(for id: UUID) -> UIImage? {

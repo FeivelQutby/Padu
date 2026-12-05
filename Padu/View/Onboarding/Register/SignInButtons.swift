@@ -15,11 +15,13 @@ struct SignInButtons: View {
 
     var body: some View {
         VStack(spacing: 12) {
+            // Aturan desain Apple: tombol Sign in with Apple harus hitam, putih,
+            // atau putih bergaris tepi. Warna brand bisa bikin app ditolak saat review.
             button(
                 "Continue with Apple",
                 icon: Image(systemName: "apple.logo"),
-                foreground: Color(.onBrand),
-                background: Color(.brand),
+                foreground: .white,
+                background: .black,
                 action: onApple
             )
 
@@ -47,14 +49,24 @@ struct SignInButtons: View {
                     .padding(.horizontal, 12)
             }
 
-            Text("By continuing you agree to the Terms and Privacy Policy.")
+            // Link ke halaman di Firebase Hosting (lihat AppLinks)
+            Text(legalText)
                 .font(.plusJakarta(13))
                 .foregroundStyle(Color(.labelSecondary))
+                .tint(Color(.brand))
                 .multilineTextAlignment(.center)
                 .padding(.top, 4)
                 .padding(.horizontal, 12)
         }
         .disabled(isLoading)
+    }
+
+    // Teks dengan dua link yang bisa ditap
+    private var legalText: AttributedString {
+        let markdown = "By continuing you agree to the [Terms](\(AppLinks.terms.absoluteString)) "
+            + "and [Privacy Policy](\(AppLinks.privacyPolicy.absoluteString))."
+        return (try? AttributedString(markdown: markdown))
+            ?? AttributedString("By continuing you agree to the Terms and Privacy Policy.")
     }
 
     private func button<Icon: View>(

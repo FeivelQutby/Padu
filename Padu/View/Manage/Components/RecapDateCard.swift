@@ -12,9 +12,16 @@ struct RecapDateCard: View {
 
     @State private var isPicking = false
     @State private var pickedDate = Date.now
+    @State private var isWorking = false
+    @State private var errorMessage: String?
 
     private var isWaiting: Bool {
         pairing.proposedRecapDate != nil
+    }
+
+    // Partner yang mengusulkan, jadi user ini yang perlu menjawab
+    private var needsMyAnswer: Bool {
+        isWaiting && !pairing.isRecapProposedByMe
     }
 
     var body: some View {
@@ -54,11 +61,26 @@ struct RecapDateCard: View {
                 .frame(height: 24)
                 .background(isWaiting ? Color(.unexpected) : Color(.accentSoft), in: .capsule)
 
+            // Layar setuju dan tolak belum ada desainnya (Epic 4), sementara di kartu ini
+            if needsMyAnswer {
+                HStack(spacing: 10) {
+                    answerButton("Agree", isPrimary: true) { try await pairing.respondToRecapProposal(accept: true) }
+                    answerButton("Decline", isPrimary: false) { try await pairing.respondToRecapProposal(accept: false) }
+                }
+            }
+
+            if let errorMessage {
+                Text(errorMessage)
+                    .font(.plusJakarta(12, .medium))
+                    .foregroundStyle(Color(.error))
+            }
+
             Text("A proposed date takes effect when your partner agrees, or after 3 days with no reply.")
                 .font(.plusJakarta(12))
                 .foregroundStyle(Color(.labelSecondary))
         }
         .manageCard()
+        .disabled(isWorking)
         .sheet(isPresented: $isPicking) {
             picker
         }
@@ -66,9 +88,41 @@ struct RecapDateCard: View {
 
     private var badgeText: String {
         if let proposed = pairing.proposedRecapDate {
-            "\(proposed.manageText) waiting for \(pairing.partnerName)"
+            needsMyAnswer
+                ? "\(pairing.partnerName) proposed \(proposed.manageText)"
+                : "\(proposed.manageText) waiting for \(pairing.partnerName)"
         } else {
             "Agreed by both"
+        }
+    }
+
+    private func answerButton(
+        _ title: String,
+        isPrimary: Bool,
+        action: @escaping () async throws -> Void
+    ) -> some View {
+        Button {
+            Task { await run(action) }
+        } label: {
+            Text(title)
+                .font(.plusJakarta(14, .bold))
+                .foregroundStyle(isPrimary ? Color(.onBrand) : Color(ColorResource.label))
+                .frame(maxWidth: .infinity)
+                .frame(height: 38)
+                .background(isPrimary ? Color(.brand) : Color(.field), in: .capsule)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func run(_ action: () async throws -> Void) async {
+        isWorking = true
+        errorMessage = nil
+        defer { isWorking = false }
+        do {
+            try await action()
+        } catch {
+            errorMessage = (error as? PairingError)?.localizedDescription
+                ?? PairingError.unknown.localizedDescription
         }
     }
 
@@ -79,8 +133,8 @@ struct RecapDateCard: View {
                 .tint(Color(.brand))
 
             PrimaryButton(title: "Propose date") {
-                pairing.proposeRecapDate(pickedDate)
                 isPicking = false
+                Task { await run { try await pairing.proposeRecapDate(pickedDate) } }
             }
         }
         .padding(20)

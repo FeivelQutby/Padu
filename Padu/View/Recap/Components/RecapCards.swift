@@ -5,206 +5,199 @@
 
 import SwiftUI
 
-struct TotalExpensesCard: View {
-    let recap: MonthlyRecap
-    let previous: MonthlyRecap
+// Kartu putih di Recap: per kategori, siapa yang bayar, dan top payees
+
+struct RecapCardTitle: View {
+    let title: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("TOTAL EXPENSES · \(recap.month.monthText(.abbreviated).uppercased()) \(recap.month.yearText)")
-                    .font(.plusJakarta(11, .medium))
-                    .opacity(0.85)
-                Spacer(minLength: 8)
-                if let comparison {
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(Color(.accentSoft))
-                            .frame(width: 8, height: 8)
-                        Text(comparison)
-                    }
-                    .font(.plusJakarta(11, .medium))
-                    .padding(.horizontal, 10)
-                    .frame(height: 24)
-                    .background(Color(.onBrand).opacity(0.16), in: .capsule)
-                }
-            }
-
-            RecapAmount(value: recap.total)
-
-            DotBar(segments: [DotSegment(share: spentShare, color: Color(.onBrand))],
-                   rest: Color(.onBrand).opacity(0.25), rows: 3)
-
-            Text(summary)
-                .font(.plusJakarta(13))
-                .opacity(0.9)
-        }
-        .recapHero(base: Color(.brand), glow: Color(red: 0.45, green: 0.47, blue: 0.24))
-    }
-
-    private var spentShare: Double {
-        MonthlyRecap.share(recap.total, of: recap.combinedIncome)
-    }
-
-    private var summary: String {
-        let percent = MonthlyRecap.percent(recap.total, of: recap.combinedIncome)
-        let left = recap.combinedIncome - recap.total
-        let rest = left >= 0
-            ? "\(TransactionRecord.rupiah(left)) left."
-            : "\(TransactionRecord.rupiah(-left)) over."
-        return "\(percent)% of combined income spent. \(rest)"
-    }
-
-    // nil kalau bulan lalu nggak ada datanya
-    private var comparison: String? {
-        guard !previous.isEmpty else { return nil }
-        let change = MonthlyRecap.percent(recap.total - previous.total, of: previous.total)
-        let month = previous.month.monthText(.abbreviated)
-        if change == 0 { return "Same as \(month)" }
-        return "\(abs(change))% \(change < 0 ? "lower" : "higher") than \(month)"
+        Text(title)
+            .font(.system(size: 22, weight: .bold))
+            .foregroundStyle(Color(ColorResource.label))
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
-struct CombinedIncomeCard: View {
-    let recap: MonthlyRecap
-    let previous: MonthlyRecap
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("COMBINED INCOME")
-                .font(.plusJakarta(11, .medium))
-                .opacity(0.85)
-
-            RecapAmount(value: recap.combinedIncome)
-
-            DotBar(segments: recap.incomes.map {
-                DotSegment(share: MonthlyRecap.share($0.amount, of: recap.combinedIncome),
-                           color: $0.role == .husband ? Color(.onBrand) : RecapColor.wife)
-            })
-
-            ForEach(recap.incomes) { income in
-                HStack {
-                    Text(income.name)
-                    Spacer()
-                    Text(TransactionRecord.rupiah(income.amount))
-                }
-                .font(.plusJakarta(15, .semibold))
-            }
-
-            if !previous.isEmpty, previous.combinedIncome == recap.combinedIncome {
-                Text("Same as \(previous.month.monthText(.wide))")
-                    .font(.plusJakarta(13))
-                    .opacity(0.75)
-            }
-        }
-        .recapHero(base: Color(red: 0.17, green: 0.21, blue: 0.43), glow: Color(red: 0.39, green: 0.42, blue: 0.73))
+private extension View {
+    func recapCard(cornerRadius: CGFloat = 28) -> some View {
+        self
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.surface), in: .rect(cornerRadius: cornerRadius))
     }
 }
+
+// MARK: - Spend by Category
 
 struct CategorySpendCard: View {
     let recap: MonthlyRecap
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             RecapCardTitle(title: "Spend by Category")
 
-            DotRing(segments: ExpenseCategory.allCases.map {
-                DotSegment(share: MonthlyRecap.share(recap.total(of: $0), of: recap.total),
-                           color: RecapColor.category($0))
-            })
-            .frame(width: 168, height: 168)
-            .overlay {
-                VStack(spacing: 2) {
-                    Text(TransactionRecord.rupiah(recap.total))
-                        .font(.plusJakarta(15, .bold))
-                        .foregroundStyle(Color(ColorResource.label))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Text("TOTAL")
-                        .font(.plusJakarta(11))
-                        .foregroundStyle(Color(.labelSecondary))
+            CategoryRing(categories: recap.categories)
+                .overlay {
+                    VStack(spacing: 2) {
+                        Text(TransactionRecord.rupiah(recap.total))
+                            .font(.plusJakarta(16, .semibold))
+                            .foregroundStyle(Color(ColorResource.label))
+                        Text("TOTAL")
+                            .font(.plusJakarta(11, .medium))
+                            .foregroundStyle(Color(.labelSecondary))
+                    }
                 }
-                .padding(.horizontal, 26)
-            }
+                .frame(maxWidth: .infinity)
 
-            VStack(spacing: 8) {
-                ForEach(ExpenseCategory.allCases) { category in
-                    row(category)
+            VStack(spacing: 10) {
+                ForEach(recap.categories) { item in
+                    HStack(spacing: 10) {
+                        Circle()
+                            .fill(RecapPalette.color(for: item.category))
+                            .frame(width: 10, height: 10)
+                        Text(item.category.rawValue)
+                            .font(.plusJakarta(16))
+                        Spacer()
+                        Text(TransactionRecord.rupiah(item.amount))
+                            .font(.plusJakarta(16, .semibold))
+                        Text("\(item.percent)%")
+                            .font(.plusJakarta(11, .medium))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(RecapPalette.color(for: item.category).opacity(0.18),
+                                        in: .rect(cornerRadius: 10))
+                    }
+                    .foregroundStyle(Color(ColorResource.label))
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
-        .manageCard()
-    }
-
-    private func row(_ category: ExpenseCategory) -> some View {
-        let amount = recap.total(of: category)
-        let isEssential = category == .essential
-
-        return HStack(spacing: 10) {
-            Circle()
-                .fill(RecapColor.category(category))
-                .frame(width: 9, height: 9)
-            Text(category.rawValue)
-                .font(.plusJakarta(15))
-            Spacer()
-            Text(TransactionRecord.rupiah(amount))
-                .font(.plusJakarta(15, .semibold))
-            Text("\(MonthlyRecap.percent(amount, of: recap.total))%")
-                .font(.plusJakarta(11, .semibold))
-                .foregroundStyle(isEssential ? Color(.onBrand) : Color(ColorResource.label))
-                .frame(width: 40, height: 22)
-                .background(isEssential ? Color(.brand) : category.color, in: .capsule)
-        }
-        .foregroundStyle(Color(ColorResource.label))
-        .accessibilityElement(children: .combine)
+        .recapCard()
     }
 }
 
-struct WhoPaidCard: View {
-    let recap: MonthlyRecap
+// Cincin titik: searah jarum jam dari atas, warnanya ikut porsi tiap kategori
+struct CategoryRing: View {
+    let categories: [MonthlyRecap.CategoryTotal]
+
+    private let outerCount = 50
+    private let innerCount = 36
 
     var body: some View {
-        VStack(spacing: 14) {
+        Canvas { context, size in
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            let outerRadius = min(size.width, size.height) / 2 - 4
+            let colors = dotColors()
+
+            for index in 0..<outerCount {
+                drawDot(in: &context, center: center, radius: outerRadius, index: index,
+                        count: outerCount, size: 7, color: colors[index])
+            }
+            for index in 0..<innerCount {
+                drawDot(in: &context, center: center, radius: outerRadius - 18, index: index,
+                        count: innerCount, size: 4, color: Color(.labelSecondary).opacity(0.2))
+            }
+        }
+        .frame(width: 176, height: 176)
+        .accessibilityHidden(true)
+    }
+
+    private func drawDot(
+        in context: inout GraphicsContext,
+        center: CGPoint,
+        radius: CGFloat,
+        index: Int,
+        count: Int,
+        size: CGFloat,
+        color: Color
+    ) {
+        let angle = -Double.pi / 2 + 2 * Double.pi * Double(index) / Double(count)
+        let point = CGPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle))
+        let rect = CGRect(x: point.x - size / 2, y: point.y - size / 2, width: size, height: size)
+        context.fill(Path(ellipseIn: rect), with: .color(color))
+    }
+
+    // Bagi 50 titik sesuai porsi, sisanya ke kategori terbesar supaya totalnya pas
+    private func dotColors() -> [Color] {
+        let total = categories.reduce(0) { $0 + $1.amount }
+        guard total > 0 else { return Array(repeating: Color(.field), count: outerCount) }
+
+        var counts = categories.map { Int((Double($0.amount) / Double(total) * Double(outerCount)).rounded()) }
+        if let largest = categories.indices.max(by: { categories[$0].amount < categories[$1].amount }) {
+            counts[largest] += outerCount - counts.reduce(0, +)
+        }
+
+        var colors: [Color] = []
+        for (item, count) in zip(categories, counts) where count > 0 {
+            colors += Array(repeating: RecapPalette.color(for: item.category), count: count)
+        }
+        return Array(colors.prefix(outerCount))
+            + Array(repeating: Color(.field), count: max(outerCount - colors.count, 0))
+    }
+}
+
+// MARK: - Who paid
+
+struct WhoPaidCard: View {
+    let recap: MonthlyRecap
+    let pairing: PairingStore
+
+    private func name(for role: PartnerRole) -> String {
+        role == pairing.userRole ? pairing.userName : pairing.partnerName
+    }
+
+    private var husbandShare: Double {
+        guard recap.total > 0 else { return 0.5 }
+        let husband = recap.payers.first { $0.role == .husband }?.amount ?? 0
+        return Double(husband) / Double(recap.total)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
             RecapCardTitle(title: "Who paid")
 
-            DotBar(segments: recap.paidBy.map {
-                DotSegment(share: MonthlyRecap.share($0.amount, of: recap.total),
-                           color: RecapColor.partner($0.role))
-            }, rows: 2)
+            DotGrid(
+                rows: 2,
+                fraction: husbandShare,
+                filled: RecapPalette.color(for: .husband),
+                empty: RecapPalette.color(for: .wife),
+                spacing: 5.8
+            )
 
-            ForEach(recap.paidBy) { person in
+            ForEach(recap.payers) { payer in
                 HStack(spacing: 10) {
                     Circle()
-                        .fill(RecapColor.partner(person.role))
-                        .frame(width: 9, height: 9)
-                    Text("\(person.name) · \(MonthlyRecap.percent(person.amount, of: recap.total))%")
-                        .font(.plusJakarta(15))
+                        .fill(RecapPalette.color(for: payer.role))
+                        .frame(width: 10, height: 10)
+                    Text("\(name(for: payer.role)) · \(payer.percent)%")
+                        .font(.plusJakarta(16))
                     Spacer()
-                    Text(TransactionRecord.rupiah(person.amount))
-                        .font(.plusJakarta(15, .semibold))
+                    Text(TransactionRecord.rupiah(payer.amount))
+                        .font(.plusJakarta(16, .semibold))
                 }
                 .foregroundStyle(Color(ColorResource.label))
                 .accessibilityElement(children: .combine)
             }
         }
-        .manageCard()
+        .recapCard()
     }
 }
 
+// MARK: - Top payees
+
 struct TopPayeesCard: View {
-    let payees: [PayeeTotal]
+    let recap: MonthlyRecap
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(alignment: .leading, spacing: 12) {
             RecapCardTitle(title: "Top payees")
-                .padding(.bottom, 6)
 
-            ForEach(payees) { payee in
-                NavigationLink(value: RecapRoute.expenses(payee: payee.name)) {
+            ForEach(recap.topPayees()) { payee in
+                NavigationLink(value: ExpenseListRoute.payee(key: payee.key, title: payee.title, month: recap.month)) {
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(payee.name)
-                                .font(.plusJakarta(15, .semibold))
+                            Text(payee.title)
+                                .font(.plusJakarta(16, .semibold))
                                 .foregroundStyle(Color(ColorResource.label))
                             Text(payee.count == 1 ? "1 expense" : "\(payee.count) expenses")
                                 .font(.plusJakarta(13))
@@ -212,59 +205,18 @@ struct TopPayeesCard: View {
                         }
                         Spacer()
                         Text(TransactionRecord.rupiah(payee.amount))
-                            .font(.plusJakarta(15, .bold))
+                            .font(.plusJakarta(16, .semibold))
                             .foregroundStyle(Color(ColorResource.label))
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(Color(.labelSecondary))
+                            .frame(width: 16, height: 16)
                     }
-                    .frame(minHeight: 52)
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
             }
         }
-        .manageCard()
-    }
-}
-
-private struct RecapCardTitle: View {
-    let title: String
-
-    var body: some View {
-        Text(title)
-            .font(.plusJakarta(20, .bold))
-            .foregroundStyle(Color(ColorResource.label))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
-    }
-}
-
-private struct RecapAmount: View {
-    let value: Int
-
-    var body: some View {
-        Text(TransactionRecord.rupiah(value))
-            .font(.plusJakarta(34, .bold))
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-    }
-}
-
-private extension View {
-    // Kartu berwarna dengan semburat terang di pojok kanan atas
-    func recapHero(base: Color, glow: Color) -> some View {
-        self
-            .foregroundStyle(Color(.onBrand))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(18)
-            .background {
-                ZStack {
-                    base
-                    RadialGradient(colors: [glow, glow.opacity(0)], center: .topTrailing,
-                                   startRadius: 0, endRadius: 280)
-                }
-            }
-            .clipShape(.rect(cornerRadius: 30))
+        .recapCard(cornerRadius: 24)
     }
 }
