@@ -40,22 +40,22 @@ targets:
           - Default
         # Ruang bersama dengan Share Extension, harus sama dengan AppGroup.id
         com.apple.security.application-groups:
-          - group.com.padu.Padu
+          - group.com.padu.dua
         # Link undangan https://padu-9ad8e.web.app/join/KODE langsung membuka app
         com.apple.developer.associated-domains:
           - applinks:padu-9ad8e.web.app
         # Login dipakai bareng Share Extension (harus sama dengan PaduKeychainGroup)
         keychain-access-groups:
-          - $(AppIdentifierPrefix)com.padu.Padu.shared
+          - $(AppIdentifierPrefix)com.padu.dua.shared
     info:
       path: Padu/Info.plist
       properties:
         # Dibaca SharedKeychain.swift. Team ID diisi otomatis waktu build
-        PaduKeychainGroup: $(AppIdentifierPrefix)com.padu.Padu.shared
+        PaduKeychainGroup: $(AppIdentifierPrefix)com.padu.dua.shared
         # Satu list saja: key yang dobel bakal saling timpa
         CFBundleURLTypes:
           # Link undangan pairing: padu://join/CODE
-          - CFBundleURLName: com.padu.Padu
+          - CFBundleURLName: com.padu.dua
             CFBundleURLSchemes:
               - padu
           # Google Sign-In: REVERSED_CLIENT_ID dari GoogleService-Info.plist
@@ -84,7 +84,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        PRODUCT_BUNDLE_IDENTIFIER: com.padu.Padu # must match the Bundle ID registered in Firebase
+        PRODUCT_BUNDLE_IDENTIFIER: com.padu.dua # must match the Bundle ID registered in Firebase
         # Versi app dan extension harus sama
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: 1
@@ -117,15 +117,15 @@ targets:
       path: ShareExtension/PaduShare.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.padu.Padu
+          - group.com.padu.dua
         # Login yang sama dengan app Padu
         keychain-access-groups:
-          - $(AppIdentifierPrefix)com.padu.Padu.shared
+          - $(AppIdentifierPrefix)com.padu.dua.shared
     info:
       path: ShareExtension/Info.plist
       properties:
         CFBundleDisplayName: Padu
-        PaduKeychainGroup: $(AppIdentifierPrefix)com.padu.Padu.shared
+        PaduKeychainGroup: $(AppIdentifierPrefix)com.padu.dua.shared
         UIUserInterfaceStyle: Light
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
@@ -151,7 +151,7 @@ targets:
           - PlusJakartaSans-ExtraBoldItalic.ttf
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.padu.Padu.Share # harus diawali Bundle ID app
+        PRODUCT_BUNDLE_IDENTIFIER: com.padu.dua.Share # harus diawali Bundle ID app
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: 1
         TARGETED_DEVICE_FAMILY: "1,2"

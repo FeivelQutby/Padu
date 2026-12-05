@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>1083745902092-go7tnks0hkg93tof1vbfnc5pdd5lnjqr.apps.googleusercontent.com</string>
+	<string>1083745902092-ncquqen65dhonc95gtoba52pagoel821.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.1083745902092-go7tnks0hkg93tof1vbfnc5pdd5lnjqr</string>
+	<string>com.googleusercontent.apps.1083745902092-ncquqen65dhonc95gtoba52pagoel821</string>
 	<key>API_KEY</key>
 	<string>AIzaSyD3oWrFwJd6l9qXgInzk8kR4lWmToaQNcM</string>
 	<key>GCM_SENDER_ID</key>
@@ -13,7 +13,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.padu.Padu</string>
+	<string>com.padu.dua</string>
 	<key>PROJECT_ID</key>
 	<string>padu-9ad8e</string>
 	<key>STORAGE_BUCKET</key>
@@ -29,6 +29,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:1083745902092:ios:0bae9f5d330e63db5e5829</string>
+	<string>1:1083745902092:ios:52b96febb0e92d605e5829</string>
 </dict>
 </plist>

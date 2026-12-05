@@ -36,7 +36,7 @@
 		<string>$(PRODUCT_MODULE_NAME).ShareViewController</string>
 	</dict>
 	<key>PaduKeychainGroup</key>
-	<string>$(AppIdentifierPrefix)com.padu.Padu.shared</string>
+	<string>$(AppIdentifierPrefix)com.padu.dua.shared</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>PlusJakartaSans-ExtraLight.ttf</string>
