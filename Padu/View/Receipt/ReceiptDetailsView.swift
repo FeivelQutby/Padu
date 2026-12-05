@@ -64,7 +64,7 @@ struct ReceiptDetailsView: View {
         }
         .toolbar(.hidden, for: .tabBar)
         .tint(Color(.brand))
-        .task { await draft.read() }
+        .task { await draft.read(from: image) }
     }
 
     private func save() {

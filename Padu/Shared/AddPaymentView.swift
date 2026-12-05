@@ -38,7 +38,7 @@ struct AddPaymentView: View {
         .onChange(of: height, initial: true) {
             onHeightChange(height)
         }
-        .task { await draft.read() }
+        .task { await draft.read(from: photo) }
     }
 
     private var form: some View {
