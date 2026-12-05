@@ -7,14 +7,30 @@
 
 import SwiftUI
 
-// Expired, undangan sendiri, dan sudah paired belum ada desainnya
-enum InviteError {
-    case codeNotFound, inviteFull
+// B5 dan B6 ada desainnya. Undangan sendiri, sudah paired, dan koneksi
+// belum ada desainnya, jadi sementara pakai layout yang sama
+enum InviteError: Equatable {
+    case codeNotFound, inviteFull, ownInvite, alreadyPaired, connection, unknown
+
+    init(_ error: any Error) {
+        switch error as? PairingError {
+        case .codeNotFound: self = .codeNotFound
+        case .inviteFull: self = .inviteFull
+        case .ownInvite: self = .ownInvite
+        case .alreadyPaired: self = .alreadyPaired
+        case .network: self = .connection
+        default: self = .unknown
+        }
+    }
 
     var title: String {
         switch self {
         case .codeNotFound: "Code not found"
         case .inviteFull: "This invite is full"
+        case .ownInvite: "This is your own code"
+        case .alreadyPaired: "You're already paired"
+        case .connection: "No connection"
+        case .unknown: "Something went wrong"
         }
     }
 
@@ -22,6 +38,10 @@ enum InviteError {
         switch self {
         case .codeNotFound: "Check the code with your partner and try again."
         case .inviteFull: "Two partners already use this invite. Ask your partner for a new one."
+        case .ownInvite: "Send this code to your partner. Enter the code from their Padu instead."
+        case .alreadyPaired: "Unpair in Manage first if you want to pair with someone else."
+        case .connection: "Pairing needs the internet. Check your connection and try again."
+        case .unknown: "We couldn't pair you right now. Please try again."
         }
     }
 
@@ -33,27 +53,36 @@ enum InviteError {
         case .inviteFull:
             [("target", "Or ask your partner for a new link"),
              ("link", "Or enter a different code")]
+        case .ownInvite:
+            [("person.2", "Your partner enters your code on their phone"),
+             ("link", "Or enter the code your partner sent you")]
+        case .alreadyPaired:
+            [("sun.max", "Go to Manage to see your partner")]
+        case .connection, .unknown:
+            [("wifi", "Check Wi-Fi or mobile data"),
+             ("arrow.clockwise", "Then try again")]
         }
     }
 
     var retryTitle: String {
         switch self {
-        case .codeNotFound: "Try again"
-        case .inviteFull: "Enter another code"
+        case .codeNotFound, .connection, .unknown: "Try again"
+        case .inviteFull, .ownInvite: "Enter another code"
+        case .alreadyPaired: "Back"
         }
     }
 
     var badgeColor: Color {
         switch self {
-        case .codeNotFound: Color(.accentSoft)
-        case .inviteFull: Color(.error)
+        case .codeNotFound, .ownInvite, .connection, .unknown: Color(.accentSoft)
+        case .inviteFull, .alreadyPaired: Color(.error)
         }
     }
 
     var badgeIconColor: Color {
         switch self {
-        case .codeNotFound: Color(.brand)
-        case .inviteFull: Color(.onBrand)
+        case .codeNotFound, .ownInvite, .connection, .unknown: Color(.brand)
+        case .inviteFull, .alreadyPaired: Color(.onBrand)
         }
     }
 }

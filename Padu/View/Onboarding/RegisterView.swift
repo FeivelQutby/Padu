@@ -10,7 +10,7 @@ import SwiftUI
 struct RegisterView: View {
     let signIn: SocialSignInViewModel
     var onBack: () -> Void
-    var onFinish: () -> Void
+    var onFinish: (ProfileDraft) -> Void
 
     enum Step: Int {
         case signIn, profile, income, banks, walkthrough
@@ -18,7 +18,7 @@ struct RegisterView: View {
 
     @State private var step: Step
 
-    // Data sementara, belum disimpan ke mana-mana
+    // Disimpan ke profil begitu register selesai (lihat onFinish)
     @State private var name: String
 
     /// - Parameter signedInUser: kalau sudah login (misalnya app ditutup di tengah register),
@@ -27,7 +27,7 @@ struct RegisterView: View {
         signIn: SocialSignInViewModel,
         signedInUser: AppUser?,
         onBack: @escaping () -> Void,
-        onFinish: @escaping () -> Void
+        onFinish: @escaping (ProfileDraft) -> Void
     ) {
         self.signIn = signIn
         self.onBack = onBack
@@ -153,7 +153,11 @@ struct RegisterView: View {
     private func goForward() {
         // Nggak ada langkah berikutnya artinya register sudah selesai
         guard let next = Step(rawValue: step.rawValue + 1) else {
-            onFinish()
+            onFinish(ProfileDraft(
+                name: name.trimmingCharacters(in: .whitespaces),
+                role: role,
+                incomeIdr: income
+            ))
             return
         }
         withAnimation { step = next }
@@ -173,6 +177,6 @@ struct RegisterView: View {
         signIn: AppContainer.live().makeSocialSignInViewModel(),
         signedInUser: nil,
         onBack: {},
-        onFinish: {}
+        onFinish: { _ in }
     )
 }

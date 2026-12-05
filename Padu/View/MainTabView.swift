@@ -28,7 +28,7 @@ struct MainTabView: View {
                          selected: "creditcard.fill", unselected: "creditcard")
             }
             Tab(value: Page.recap) {
-                RecapView()
+                RecapView(pairing: pairing)
             } label: {
                 tabLabel("Recap", page: .recap,
                          selected: "calendar.badge", unselected: "calendar")

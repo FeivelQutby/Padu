@@ -28,6 +28,8 @@ targets:
         product: FirebaseCore
       - package: Firebase
         product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseFirestore
       - package: GoogleSignIn
         product: GoogleSignIn
       - target: PaduShare # Share Extension, ikut ditanam di dalam app
