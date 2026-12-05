@@ -17,7 +17,6 @@ struct ManageView: View {
         case name, income
     }
 
-    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
     @Environment(\.openURL) private var openURL
     @State private var editing: TextEdit?
     @State private var draft = ""
@@ -53,6 +52,11 @@ struct ManageView: View {
         }
         .scrollIndicators(.hidden)
         .background(Color(.background))
+        .onChange(of: draft) { _, value in
+            if editing == .name, value.count > ProfileDraft.maxNameLength {
+                draft = String(value.prefix(ProfileDraft.maxNameLength))
+            }
+        }
         .alert(editing == .income ? "Your monthly income" : "Your name", isPresented: isEditing) {
             TextField(editing == .income ? "Income" : "Name", text: $draft)
                 .keyboardType(editing == .income ? .numberPad : .default)
@@ -212,7 +216,8 @@ struct ManageView: View {
     private func saveDraft() {
         switch editing {
         case .name:
-            let name = draft.trimmingCharacters(in: .whitespaces)
+            let name = String(draft.prefix(ProfileDraft.maxNameLength))
+                .trimmingCharacters(in: .whitespaces)
             if !name.isEmpty { pairing.userName = name }
         case .income:
             if let income = Int(draft.filter(\.isNumber)), income > 0 {
@@ -234,11 +239,10 @@ struct ManageView: View {
                 // 3. Hapus akunnya (untuk Apple sekalian mencabut izin Sign in with Apple)
                 try await session.deleteAccount(confirmedWith: confirmation)
             }
-            // Akun baru nanti harus lewat onboarding dan pairing lagi
+            // Bersihin sisa data akun yang dihapus
             if session.currentUser == nil {
                 pairing.reset()
                 PaymentStore.deleteAll()
-                hasSeenOnboarding = false
             }
         }
     }

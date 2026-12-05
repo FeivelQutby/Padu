@@ -30,6 +30,12 @@ struct ProfileStepView: View {
                     .textContentType(.givenName)
                     .submitLabel(.done)
                     .focused($isNameFocused)
+                    // initial: nama bawaan akun Apple/Google juga ikut dipotong
+                    .onChange(of: name, initial: true) { _, value in
+                        if value.count > ProfileDraft.maxNameLength {
+                            name = String(value.prefix(ProfileDraft.maxNameLength))
+                        }
+                    }
                     .padding(.horizontal, 20)
                     .frame(height: 52)
                     .background(Color(.field), in: .capsule)

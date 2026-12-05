@@ -21,8 +21,8 @@ struct RegisterView: View {
     // Disimpan ke profil begitu register selesai (lihat onFinish)
     @State private var name: String
 
-    /// - Parameter signedInUser: kalau sudah login (misalnya app ditutup di tengah register),
-    ///   langsung mulai dari langkah profile.
+    /// - Parameter signedInUser: kalau sudah login (baru sign in, atau app ditutup di tengah
+    ///   register), langsung mulai dari langkah profile.
     init(
         signIn: SocialSignInViewModel,
         signedInUser: AppUser?,
@@ -75,16 +75,19 @@ struct RegisterView: View {
 
     private var topBar: some View {
         HStack(spacing: 12) {
-            Button(action: goBack) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Color(ColorResource.label))
-                    .frame(width: 40, height: 40)
-                    .background(Color(.surface).opacity(0.8), in: .circle)
-                    .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
+            // Di profile nggak ada back: sebelumnya cuma sign in, dan user sudah login
+            if step != .profile {
+                Button(action: goBack) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Color(ColorResource.label))
+                        .frame(width: 40, height: 40)
+                        .background(Color(.surface).opacity(0.8), in: .circle)
+                        .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Back")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Back")
 
             if let index = progressSteps.firstIndex(of: step) {
                 HStack(spacing: 18) {
@@ -101,6 +104,7 @@ struct RegisterView: View {
                 Spacer()
             }
         }
+        .frame(height: 40)
         .padding(.horizontal, 16)
     }
 

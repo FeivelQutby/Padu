@@ -25,6 +25,22 @@ final class PairingStore {
     /// false sampai data profil dan pair pertama kali terbaca setelah login
     private(set) var isLoaded = false
 
+    /// true kalau profil gagal dibaca (beda dengan "belum punya profil")
+    private(set) var loadFailed = false
+
+    /// Terisi kalau simpan data register gagal, supaya bisa dicoba lagi
+    private(set) var unsavedDraft: ProfileDraft?
+
+    func isLoaded(for userId: String) -> Bool {
+        self.userId == userId && isLoaded
+    }
+
+    // Register dianggap selesai kalau nama dan income sudah tersimpan
+    var isRegistered: Bool {
+        guard let profile else { return false }
+        return !profile.name.isEmpty && profile.incomeIdr > 0
+    }
+
     private(set) var profile: UserProfile?
     private(set) var partnerProfile: UserProfile?
     private(set) var pair: Pair?
@@ -155,30 +171,19 @@ final class PairingStore {
 
     // MARK: - Mulai dan berhenti
 
-    /// Dipanggil setiap user login atau logout (lihat RootView).
-    /// - Parameter createProfileIfMissing: true untuk user yang sudah selesai register
-    ///   sebelum profil disimpan di backend, supaya tetap punya profil.
-    func start(user: AppUser?, createProfileIfMissing: Bool) async {
+    /// Dipanggil setiap user login atau logout (lihat RootView)
+    func start(user: AppUser?) async {
+        // Link undangan yang dibuka sebelum login jangan sampai hilang
+        let pendingLink = userId == nil ? linkCode : nil
         stopListening()
         clearData()
+        linkCode = pendingLink
         userId = user?.id
 
         guard let user else {
             isLoaded = true
             return
         }
-
-        // Cuma dibuat kalau benar-benar belum ada (bukan karena gagal baca), supaya data lama nggak ketimpa
-        if createProfileIfMissing {
-            do {
-                if try await service.loadProfile(userId: user.id) == nil {
-                    let fallback = UserProfile(id: user.id, name: user.displayName ?? "Me",
-                                               role: .husband, incomeIdr: 0, pairId: nil)
-                    try await service.saveProfile(fallback, inviteCode: nil)
-                }
-            } catch {}
-        }
-        guard userId == user.id else { return }
         listenToProfile(userId: user.id)
     }
 
@@ -192,7 +197,18 @@ final class PairingStore {
         updated.incomeIdr = draft.incomeIdr
         updated.banks = draft.banks
         profile = updated
-        try? await service.saveProfile(updated, inviteCode: ownInviteCode)
+        unsavedDraft = nil
+        do {
+            try await service.saveProfile(updated, inviteCode: ownInviteCode)
+        } catch {
+            // Kalau sementara itu sudah ganti akun, isian ini bukan punya akun yang sekarang
+            guard self.userId == userId else { return }
+            unsavedDraft = draft
+        }
+    }
+
+    func discardUnsavedDraft() {
+        unsavedDraft = nil
     }
 
     // MARK: - Mengundang
@@ -322,6 +338,8 @@ final class PairingStore {
                     self?.apply(profile: profile)
                 }
             } catch {
+                guard !Task.isCancelled else { return }
+                self?.loadFailed = self?.profile == nil
                 self?.isLoaded = true
             }
         }
@@ -468,6 +486,8 @@ final class PairingStore {
         linkCode = nil
         isInvitee = false
         isLoaded = false
+        loadFailed = false
+        unsavedDraft = nil
         status = .notInvited
     }
 }
