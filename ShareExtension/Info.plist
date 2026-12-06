@@ -35,8 +35,10 @@
 		<key>NSExtensionPrincipalClass</key>
 		<string>$(PRODUCT_MODULE_NAME).ShareViewController</string>
 	</dict>
+	<key>PaduAppGroup</key>
+	<string>group.$(PADU_BUNDLE_ID)</string>
 	<key>PaduKeychainGroup</key>
-	<string>$(AppIdentifierPrefix)com.padu.dua.shared</string>
+	<string>$(AppIdentifierPrefix)$(PADU_BUNDLE_ID).shared</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>PlusJakartaSans-ExtraLight.ttf</string>

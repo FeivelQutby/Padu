@@ -1,0 +1,10 @@
+# Nilai bawaan tim (bundle ID dan Firebase milik Alif).
+# Mau build dengan bundle ID sendiri? Timpa di project.local.yml (nggak ikut git), jangan ubah file ini.
+settings:
+  base:
+    PADU_BUNDLE_ID: com.padu.dua
+    # Dari GoogleService-Info.plist milik bundle ID di atas (CLIENT_ID dan REVERSED_CLIENT_ID)
+    PADU_GOOGLE_CLIENT_ID: 1083745902092-ncquqen65dhonc95gtoba52pagoel821.apps.googleusercontent.com
+    PADU_GOOGLE_URL_SCHEME: com.googleusercontent.apps.1083745902092-ncquqen65dhonc95gtoba52pagoel821
+    # Kosong = pakai Padu/GoogleService-Info.plist. Isi path (dari root repo) kalau bundle ID kamu beda
+    PADU_FIREBASE_PLIST: ""
