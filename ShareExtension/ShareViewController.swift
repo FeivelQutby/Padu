@@ -7,6 +7,7 @@
 
 import SwiftUI
 import UniformTypeIdentifiers
+import os
 
 // Pintu masuk waktu user pilih Padu di share sheet
 final class ShareViewController: UIViewController {
@@ -61,24 +62,52 @@ final class ShareViewController: UIViewController {
         host.didMove(toParent: self)
     }
 
-    private func loadPhoto() async -> UIImage? {
-        let items = extensionContext?.inputItems as? [NSExtensionItem] ?? []
-        let provider = items
-            .flatMap { $0.attachments ?? [] }
-            .first { $0.hasItemConformingToTypeIdentifier(UTType.image.identifier) }
-        guard let provider else { return nil }
+    private let log = Logger(subsystem: "com.padu.dua.Share", category: "share")
 
-        let data: Data? = await withCheckedContinuation { continuation in
-            _ = provider.loadDataRepresentation(for: .image) { data, _ in
-                continuation.resume(returning: data)
-            }
-        }
-        guard let image = data.flatMap(UIImage.init(data:)) else { return nil }
+    private func loadPhoto() async -> UIImage? {
+        let providers = (extensionContext?.inputItems as? [NSExtensionItem] ?? [])
+            .flatMap { $0.attachments ?? [] }
+
+        // Diagnosa: app pengirim ngasih tipe apa saja
+        log.info("Tipe yang dikirim: \(providers.map(\.registeredTypeIdentifiers), privacy: .public)")
+
+        guard let provider = providers.first(where: {
+            $0.hasItemConformingToTypeIdentifier(UTType.image.identifier)
+        }), let image = await loadImage(from: provider) else { return nil }
 
         // Dikecilkan karena memori extension terbatas
         let longestSide = max(image.size.width, image.size.height)
         let scale = min(1, 1600 / longestSide)
         let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
         return await image.byPreparingThumbnail(ofSize: size) ?? image
+    }
+
+    // Gambar bisa datang sebagai UIImage, Data, atau alamat file. Dicoba satu per satu.
+    private func loadImage(from provider: NSItemProvider) async -> UIImage? {
+        // Cara 1: objek UIImage langsung
+        if provider.canLoadObject(ofClass: UIImage.self) {
+            let image: UIImage? = await withCheckedContinuation { continuation in
+                _ = provider.loadObject(ofClass: UIImage.self) { object, _ in
+                    continuation.resume(returning: object as? UIImage)
+                }
+            }
+            if let image { return image }
+        }
+
+        // Cara 2: pakai tipe persis yang didaftarkan pengirim (misal public.png), bukan "image" umum
+        let type = provider.registeredTypeIdentifiers
+            .first { UTType($0)?.conforms(to: .image) == true } ?? UTType.image.identifier
+
+        return await withCheckedContinuation { continuation in
+            provider.loadItem(forTypeIdentifier: type) { item, _ in
+                let image: UIImage? = switch item {
+                case let image as UIImage: image
+                case let data as Data: UIImage(data: data)
+                case let url as URL: (try? Data(contentsOf: url)).flatMap(UIImage.init(data:))
+                default: nil
+                }
+                continuation.resume(returning: image)
+            }
+        }
     }
 }

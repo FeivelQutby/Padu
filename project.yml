@@ -61,7 +61,7 @@ targets:
           # Google Sign-In: REVERSED_CLIENT_ID dari GoogleService-Info.plist
           - CFBundleURLName: GoogleSignIn
             CFBundleURLSchemes:
-              - com.googleusercontent.apps.1083745902092-go7tnks0hkg93tof1vbfnc5pdd5lnjqr
+              - com.googleusercontent.apps.1083745902092-ncquqen65dhonc95gtoba52pagoel821
         UIAppFonts:
           - PlusJakartaSans-ExtraLight.ttf
           - PlusJakartaSans-ExtraLightItalic.ttf
@@ -78,7 +78,7 @@ targets:
           - PlusJakartaSans-ExtraBold.ttf
           - PlusJakartaSans-ExtraBoldItalic.ttf
         # Google Sign-In: values come from GoogleService-Info.plist
-        GIDClientID: 1083745902092-go7tnks0hkg93tof1vbfnc5pdd5lnjqr.apps.googleusercontent.com
+        GIDClientID: 1083745902092-ncquqen65dhonc95gtoba52pagoel821.apps.googleusercontent.com
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

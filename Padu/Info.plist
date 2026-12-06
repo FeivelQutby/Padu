@@ -31,14 +31,14 @@
 			<string>GoogleSignIn</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.1083745902092-go7tnks0hkg93tof1vbfnc5pdd5lnjqr</string>
+				<string>com.googleusercontent.apps.1083745902092-ncquqen65dhonc95gtoba52pagoel821</string>
 			</array>
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>GIDClientID</key>
-	<string>1083745902092-go7tnks0hkg93tof1vbfnc5pdd5lnjqr.apps.googleusercontent.com</string>
+	<string>1083745902092-ncquqen65dhonc95gtoba52pagoel821.apps.googleusercontent.com</string>
 	<key>PaduKeychainGroup</key>
 	<string>$(AppIdentifierPrefix)com.padu.dua.shared</string>
 	<key>UIAppFonts</key>
