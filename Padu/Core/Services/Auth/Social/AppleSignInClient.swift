@@ -24,7 +24,9 @@ final class AppleSignInClient {
                 delegate.continuation = continuation
                 controller.performRequests()
             }
-        } catch let error as ASAuthorizationError where error.code == .canceled {
+        } catch let error as ASAuthorizationError where error.code == .canceled || error.code == .unknown {
+            // .unknown muncul waktu user menutup dialog "Sign in to your Apple Account"
+            // (belum login Apple Account di Settings). Itu bukan error yang perlu ditampilkan.
             throw AuthError.cancelled
         } catch {
             throw AuthError.unknown

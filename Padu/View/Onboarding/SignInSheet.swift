@@ -37,6 +37,9 @@ struct SignInSheet: View {
         .padding(.top, 36)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
+        // Ukur tinggi aslinya isi, bukan tinggi sheet. Kalau nggak, sheet nggak pernah ikut
+        // tumbuh waktu muncul spinner atau pesan error, dan teksnya terpotong.
+        .fixedSize(horizontal: false, vertical: true)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         .presentationDetents([.height(contentHeight)])
         .presentationDragIndicator(.visible)

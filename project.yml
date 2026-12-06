@@ -121,6 +121,9 @@ targets:
       - Padu/Fonts
       # Supaya extension bisa langsung kirim ke Firestore
       - path: Padu/Core/Models/Pair.swift
+      - path: Padu/Core/Models/PartnerRole.swift
+      - path: Padu/Core/Models/ExpenseCategory.swift
+      - path: Padu/Core/Models/TransactionRecord.swift
       - path: Padu/Core/Services/Transactions/TransactionService.swift
       - path: Padu/Core/Services/Transactions/FirestoreTransactionService.swift
       - path: Padu/Core/Services/Device/ReceiptImageCompressor.swift

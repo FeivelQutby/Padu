@@ -7,14 +7,8 @@
 
 import SwiftUI
 
-enum ExpenseCategory: String, CaseIterable, Identifiable, Codable {
-    case essential = "Essential"
-    case secondary = "Secondary"
-    case wants = "Wants"
-    case unexpected = "Unexpected"
-
-    var id: Self { self }
-
+// Warna kategori. Modelnya ada di Core/Models/ExpenseCategory.swift
+extension ExpenseCategory {
     var color: Color {
         switch self {
         case .essential: Color(.categoryEssential)
