@@ -40,7 +40,7 @@ struct PartnerStatusCard: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 14) {
                 HStack(spacing: 8) {
-                    PartnerAvatar(name: pairing.userName, role: pairing.userRole, size: 48)
+                    PartnerAvatar(name: pairing.userName, role: pairing.userRole, size: 48, photoURL: pairing.userPhotoURL)
                     if isPaired {
                         PartnerAvatar(name: pairing.partnerName, role: pairing.partnerRole, size: 48)
                     }

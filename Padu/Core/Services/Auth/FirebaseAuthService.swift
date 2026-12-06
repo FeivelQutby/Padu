@@ -137,7 +137,12 @@ final class FirebaseAuthService: AuthService {
 
 private extension AppUser {
     init(firebaseUser: FirebaseAuth.User) {
-        self.init(id: firebaseUser.uid, email: firebaseUser.email, displayName: firebaseUser.displayName)
+        self.init(
+            id: firebaseUser.uid,
+            email: firebaseUser.email,
+            displayName: firebaseUser.displayName,
+            photoURL: firebaseUser.photoURL
+        )
     }
 }
 

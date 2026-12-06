@@ -10,4 +10,6 @@ struct AppUser: Identifiable, Equatable, Sendable {
     let id: String
     let email: String?
     let displayName: String?
+    /// Foto dari akun Google. Apple nggak memberikan foto profil.
+    var photoURL: URL? = nil
 }

@@ -42,7 +42,7 @@ struct PairedView: View {
 
             ZStack {
                 HStack(spacing: -14) {
-                    avatar(name: pairing.userName, role: pairing.userRole)
+                    avatar(name: pairing.userName, role: pairing.userRole, photoURL: pairing.userPhotoURL)
                     avatar(name: pairing.partnerName, role: pairing.partnerRole)
                 }
 
@@ -61,8 +61,8 @@ struct PairedView: View {
         .accessibilityHidden(true)
     }
 
-    private func avatar(name: String, role: PartnerRole) -> some View {
-        PartnerAvatar(name: name, role: role, size: 84)
+    private func avatar(name: String, role: PartnerRole, photoURL: URL? = nil) -> some View {
+        PartnerAvatar(name: name, role: role, size: 84, photoURL: photoURL)
             .overlay { Circle().strokeBorder(Color(.backgroundSurface), lineWidth: 3) }
     }
 }

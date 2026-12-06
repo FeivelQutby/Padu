@@ -47,6 +47,20 @@ enum Bank: String, CaseIterable, Identifiable {
         case .ovo: "OVOlogo"
         }
     }
+
+    // Nama image set kartu yang tampil di Home
+    var cardName: String {
+        switch self {
+        case .bca: "BCAcard"
+        case .bri: "BRIcard"
+        case .mandiri: "mandiricard"
+        case .bni: "BNIcard"
+        case .goPay: "GoPaycard"
+        case .shopeePay: "ShopeePaycard"
+        case .dana: "DANAcard"
+        case .ovo: "OVOcard"
+        }
+    }
 }
 
 struct BankStepView: View {

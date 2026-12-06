@@ -102,7 +102,10 @@ struct TransactionView: View {
                         totalSpent: TransactionRecord.rupiah(transactions.spentThisMonth),
                         trend: trendText,
                         userName: pairing.userName,
-                        userRole: pairing.userRole
+                        userRole: pairing.userRole,
+                        userPhotoURL: pairing.userPhotoURL,
+                        isEmpty: transactions.records.isEmpty,
+                        banks: pairing.cardBanks
                     )
                 } else {
                     WaitingHeader(
@@ -188,7 +191,11 @@ struct TransactionView: View {
             }
 
             if transactions.records.isEmpty {
-                EmptyExpensesCard(partnerName: pairing.partnerName, isPaired: true)
+                FirstReceiptGuideCard(partnerName: pairing.partnerName) {
+                    // Contoh struk belum ada, sementara buka form catat pengeluaran
+                    pickedImage = nil
+                    isScanning = true
+                }
             }
 
             // Lima terbaru, sisanya lewat "View All"

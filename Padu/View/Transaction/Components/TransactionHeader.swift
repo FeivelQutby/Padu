@@ -12,6 +12,11 @@ struct TransactionHeader: View {
     let trend: String
     let userName: String
     var userRole = PartnerRole.husband
+    var userPhotoURL: URL?
+    /// Belum ada pengeluaran: ganti pil tren dengan ajakan mencatat yang pertama
+    var isEmpty = false
+    /// Bank dan e-wallet yang dipilih waktu register
+    var banks: [Bank] = []
 
     var body: some View {
         VStack(spacing: 0) {
@@ -35,17 +40,24 @@ struct TransactionHeader: View {
                 .padding(.top, 6)
                 .padding(.horizontal, 40)
 
-            trendPill
-                .padding(.top, 2)
+            if isEmpty {
+                Text("Your first receipt is one tap away")
+                    .font(.plusJakarta(14))
+                    .foregroundStyle(Color(.textOnBrand).opacity(0.85))
+                    .padding(.top, 14)
+            } else {
+                trendPill
+                    .padding(.top, 2)
+            }
 
             Spacer(minLength: 0)
 
-            BankCardStack()
+            BankCardStack(banks: banks)
         }
         .heroStyle(height: 463)
         .overlay(alignment: .topTrailing) {
             // Sementara inisial, ganti kalau foto profil sudah ada
-            PartnerAvatar(name: userName, role: userRole, size: 53)
+            PartnerAvatar(name: userName, role: userRole, size: 53, photoURL: userPhotoURL)
                 .padding(.top, 64)
                 .padding(.trailing, 16)
         }

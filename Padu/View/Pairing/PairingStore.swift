@@ -71,6 +71,17 @@ final class PairingStore {
         profile?.banks ?? []
     }
 
+    // Kartu di Home: punya user dulu, lalu punya partner, tanpa dobel
+    var cardBanks: [Bank] {
+        var result: [Bank] = []
+        for name in userBanks + (isPaired ? partnerProfile?.banks ?? [] : []) {
+            if let bank = Bank(rawValue: name), !result.contains(bank) {
+                result.append(bank)
+            }
+        }
+        return result
+    }
+
     // Toggle "Partner payments" di Manage
     var notifiesPartnerPayments: Bool {
         get { profile?.notifyPartnerPayments ?? true }
@@ -172,6 +183,9 @@ final class PairingStore {
     // MARK: - Mulai dan berhenti
 
     /// Dipanggil setiap user login atau logout (lihat RootView)
+    // Foto akun Google milik user sendiri (nil untuk Apple). Foto partner belum disimpan di server.
+    private(set) var userPhotoURL: URL?
+
     func start(user: AppUser?) async {
         // Link undangan yang dibuka sebelum login jangan sampai hilang
         let pendingLink = userId == nil ? linkCode : nil
@@ -179,6 +193,7 @@ final class PairingStore {
         clearData()
         linkCode = pendingLink
         userId = user?.id
+        userPhotoURL = user?.photoURL
 
         guard let user else {
             isLoaded = true
