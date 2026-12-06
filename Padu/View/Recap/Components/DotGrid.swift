@@ -40,5 +40,5 @@ struct DotGrid: View {
         DotGrid(fraction: 0.6, filled: .white, empty: RecapPalette.incomePartnerDot)
     }
     .padding()
-    .background(Color(.brand))
+    .background(Color(.brandPrimary))
 }

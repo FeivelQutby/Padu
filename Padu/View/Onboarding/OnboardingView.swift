@@ -55,10 +55,10 @@ struct OnboardingView: View {
     private var bottomFade: some View {
         LinearGradient(
             stops: [
-                .init(color: Color(.background).opacity(0), location: 0),
-                .init(color: Color(.background).opacity(0.88), location: 0.28),
-                .init(color: Color(.background).opacity(0.95), location: 0.6),
-                .init(color: Color(.background), location: 1)
+                .init(color: Color(.backgroundScreen).opacity(0), location: 0),
+                .init(color: Color(.backgroundScreen).opacity(0.88), location: 0.28),
+                .init(color: Color(.backgroundScreen).opacity(0.95), location: 0.6),
+                .init(color: Color(.backgroundScreen), location: 1)
             ],
             startPoint: .top,
             endPoint: .bottom
@@ -66,7 +66,7 @@ struct OnboardingView: View {
         .frame(height: 400)
         // Sambungan warna solid sampai ke bawah home indicator
         .overlay(alignment: .bottom) {
-            Color(.background)
+            Color(.backgroundScreen)
                 .frame(height: 100)
                 .offset(y: 100)
         }
@@ -76,7 +76,7 @@ struct OnboardingView: View {
         HStack(spacing: 5) {
             ForEach(pages) { page in
                 Capsule()
-                    .fill(Color(ColorResource.label).opacity(page.id == currentPage ? 1 : 0.2))
+                    .fill(Color(ColorResource.textPrimary).opacity(page.id == currentPage ? 1 : 0.2))
                     .frame(width: page.id == currentPage ? 21 : 10, height: 4)
             }
         }

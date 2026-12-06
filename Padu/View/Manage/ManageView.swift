@@ -51,7 +51,7 @@ struct ManageView: View {
             .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
         .onChange(of: draft) { _, value in
             if editing == .name, value.count > ProfileDraft.maxNameLength {
                 draft = String(value.prefix(ProfileDraft.maxNameLength))
@@ -69,11 +69,11 @@ struct ManageView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Manage")
                 .font(.plusJakarta(36))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .accessibilityAddTraits(.isHeader)
             Text("Your profile, income and shared settings")
                 .font(.plusJakarta(13))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 8)
@@ -105,14 +105,14 @@ struct ManageView: View {
             HStack(spacing: 10) {
                 Text(label)
                     .font(.plusJakarta(15))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
                 Spacer()
                 Text(value)
                     .font(.plusJakarta(15, .bold))
-                    .foregroundStyle(Color(ColorResource.label))
+                    .foregroundStyle(Color(ColorResource.textPrimary))
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
             }
             .frame(height: 52)
             .contentShape(.rect)
@@ -129,7 +129,7 @@ struct ManageView: View {
             // Belum ada desainnya, sementara di sini
             if pairing.isPaired {
                 accountRow("Unpair from \(pairing.partnerName)", icon: "person.2.slash",
-                           tint: Color(ColorResource.label), background: Color(.field)) {
+                           tint: Color(ColorResource.textPrimary), background: Color(.backgroundField)) {
                     isConfirmingUnpair = true
                 }
                 .confirmationDialog(
@@ -147,17 +147,17 @@ struct ManageView: View {
 
             // Wajib ada untuk App Store (catatan Figma: Manage needs Privacy policy)
             accountRow("Privacy Policy", icon: "hand.raised",
-                       tint: Color(ColorResource.label), background: Color(.field)) {
+                       tint: Color(ColorResource.textPrimary), background: Color(.backgroundField)) {
                 openURL(AppLinks.privacyPolicy)
             }
 
             accountRow("Sign Out", icon: "rectangle.portrait.and.arrow.right",
-                       tint: Color(ColorResource.label), background: Color(.field)) {
+                       tint: Color(ColorResource.textPrimary), background: Color(.backgroundField)) {
                 Task { await run { try await session.signOut() } }
             }
 
             accountRow("Delete Account", icon: "trash",
-                       tint: Color(.error), background: Color(.error).opacity(0.12)) {
+                       tint: Color(.statusError), background: Color(.statusError).opacity(0.12)) {
                 isConfirmingDelete = true
             }
             .confirmationDialog(
@@ -173,7 +173,7 @@ struct ManageView: View {
             if let errorMessage {
                 Text(errorMessage)
                     .font(.plusJakarta(13, .medium))
-                    .foregroundStyle(Color(.error))
+                    .foregroundStyle(Color(.statusError))
             }
         }
         .manageCard()

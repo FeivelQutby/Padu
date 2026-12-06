@@ -38,7 +38,7 @@ struct MonthStrip: View {
         return VStack(spacing: 6) {
             Text(label(for: month))
                 .font(.plusJakarta(11, .medium))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
                 .frame(height: 13)
 
             Button {
@@ -46,18 +46,18 @@ struct MonthStrip: View {
             } label: {
                 Text(month.formatted(.dateTime.month(.abbreviated).locale(TransactionRecord.dateLocale)))
                     .font(.plusJakarta(13, .semibold))
-                    .foregroundStyle(isSelected ? Color(.onBrand) : Color(ColorResource.label))
+                    .foregroundStyle(isSelected ? Color(.textOnBrand) : Color(ColorResource.textPrimary))
                     .frame(width: 46, height: 46)
                     .background {
                         if isSelected {
                             Circle()
-                                .fill(Color(.brand))
+                                .fill(Color(.brandPrimary))
                                 .overlay {
-                                    Circle().strokeBorder(Color(.surface), lineWidth: 4)
+                                    Circle().strokeBorder(Color(.backgroundSurface), lineWidth: 4)
                                 }
                         } else if isFuture {
                             Circle()
-                                .strokeBorder(Color(.brand), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                                .strokeBorder(Color(.brandPrimary), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                         }
                     }
             }

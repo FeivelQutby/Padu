@@ -32,10 +32,10 @@ struct RecapDateCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Recap date")
                         .font(.plusJakarta(14))
-                        .foregroundStyle(Color(.labelSecondary))
+                        .foregroundStyle(Color(.textSecondary))
                     Text(pairing.recapDate.manageText)
                         .font(.plusJakarta(16, .bold))
-                        .foregroundStyle(Color(ColorResource.label))
+                        .foregroundStyle(Color(ColorResource.textPrimary))
                 }
 
                 Spacer()
@@ -46,20 +46,20 @@ struct RecapDateCard: View {
                 } label: {
                     Text("Change")
                         .font(.plusJakarta(14, .bold))
-                        .foregroundStyle(Color(.onBrand))
+                        .foregroundStyle(Color(.textOnBrand))
                         .padding(.horizontal, 16)
                         .frame(height: 38)
-                        .background(Color(.brand), in: .capsule)
+                        .background(Color(.brandPrimary), in: .capsule)
                 }
                 .buttonStyle(.plain)
             }
 
             Text(badgeText)
                 .font(.plusJakarta(12, .medium))
-                .foregroundStyle(Color(.brand))
+                .foregroundStyle(Color(.brandPrimary))
                 .padding(.horizontal, 10)
                 .frame(height: 24)
-                .background(isWaiting ? Color(.unexpected) : Color(.accentSoft), in: .capsule)
+                .background(isWaiting ? Color(.categoryUnexpected) : Color(.brandAccentSoft), in: .capsule)
 
             // Layar setuju dan tolak belum ada desainnya (Epic 4), sementara di kartu ini
             if needsMyAnswer {
@@ -72,12 +72,12 @@ struct RecapDateCard: View {
             if let errorMessage {
                 Text(errorMessage)
                     .font(.plusJakarta(12, .medium))
-                    .foregroundStyle(Color(.error))
+                    .foregroundStyle(Color(.statusError))
             }
 
             Text("A proposed date takes effect when your partner agrees, or after 3 days with no reply.")
                 .font(.plusJakarta(12))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
         }
         .manageCard()
         .disabled(isWorking)
@@ -106,10 +106,10 @@ struct RecapDateCard: View {
         } label: {
             Text(title)
                 .font(.plusJakarta(14, .bold))
-                .foregroundStyle(isPrimary ? Color(.onBrand) : Color(ColorResource.label))
+                .foregroundStyle(isPrimary ? Color(.textOnBrand) : Color(ColorResource.textPrimary))
                 .frame(maxWidth: .infinity)
                 .frame(height: 38)
-                .background(isPrimary ? Color(.brand) : Color(.field), in: .capsule)
+                .background(isPrimary ? Color(.brandPrimary) : Color(.backgroundField), in: .capsule)
         }
         .buttonStyle(.plain)
     }
@@ -130,7 +130,7 @@ struct RecapDateCard: View {
         VStack(spacing: 16) {
             DatePicker("Recap date", selection: $pickedDate, in: Date.now..., displayedComponents: .date)
                 .datePickerStyle(.graphical)
-                .tint(Color(.brand))
+                .tint(Color(.brandPrimary))
 
             PrimaryButton(title: "Propose date") {
                 isPicking = false
@@ -145,5 +145,5 @@ struct RecapDateCard: View {
 #Preview {
     RecapDateCard(pairing: PairingStore())
         .padding()
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
 }

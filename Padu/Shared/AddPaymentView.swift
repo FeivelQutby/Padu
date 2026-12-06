@@ -34,7 +34,7 @@ struct AddPaymentView: View {
                 form
             }
         }
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
         .onChange(of: height, initial: true) {
             onHeightChange(height)
         }
@@ -56,7 +56,7 @@ struct AddPaymentView: View {
                 if draft.isReading {
                     Text("This takes a few seconds. You can still change everything.")
                         .font(.plusJakarta(13))
-                        .foregroundStyle(Color(.labelSecondary))
+                        .foregroundStyle(Color(.textSecondary))
                         .padding(.horizontal, 16)
                 } else {
                     VStack(alignment: .leading, spacing: 14) {
@@ -71,7 +71,7 @@ struct AddPaymentView: View {
                     if saveFailed {
                         Text("Couldn't save. Open Padu once, then try again.")
                             .font(.plusJakarta(13, .medium))
-                            .foregroundStyle(Color(.error))
+                            .foregroundStyle(Color(.statusError))
                             .padding(.horizontal, 16)
                     }
 
@@ -104,10 +104,10 @@ struct AddPaymentView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Add payment")
                     .font(.plusJakarta(22, .bold))
-                    .foregroundStyle(Color(ColorResource.label))
+                    .foregroundStyle(Color(ColorResource.textPrimary))
                 Text(summary)
                     .font(.plusJakarta(13))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
                     .lineLimit(1)
             }
 
@@ -116,9 +116,9 @@ struct AddPaymentView: View {
             Button(action: onClose) {
                 Image(systemName: "xmark")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color(ColorResource.label))
+                    .foregroundStyle(Color(ColorResource.textPrimary))
                     .frame(width: 36, height: 36)
-                    .background(Color(.field), in: .circle)
+                    .background(Color(.backgroundField), in: .circle)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Close")
@@ -136,19 +136,19 @@ struct AddPaymentView: View {
         VStack(spacing: 0) {
             Image(systemName: "checkmark")
                 .font(.system(size: 24, weight: .bold))
-                .foregroundStyle(Color(.onBrand))
+                .foregroundStyle(Color(.textOnBrand))
                 .frame(width: 56, height: 56)
-                .background(Color(.accentSoft).mix(with: Color(.brand), by: 0.2), in: .circle)
+                .background(Color(.brandAccentSoft).mix(with: Color(.brandPrimary), by: 0.2), in: .circle)
                 .accessibilityHidden(true)
 
             Text("Saved")
                 .font(.plusJakarta(22, .bold))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .padding(.top, 16)
 
             Text("\(context.partnerName) is notified. Your photo uploads in the background.")
                 .font(.plusJakarta(13))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 48)
                 .padding(.top, 10)

@@ -24,14 +24,14 @@ struct ReceiptPhotoCard: View {
                     .font(.plusJakarta(17, .bold))
                 Text(message)
                     .font(.plusJakarta(14))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
             }
         }
-        .foregroundStyle(Color(ColorResource.label))
+        .foregroundStyle(Color(ColorResource.textPrimary))
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24)
         .padding(.vertical, 12)
-        .background(Color(.surface), in: .rect(cornerRadius: 24))
+        .background(Color(.backgroundSurface), in: .rect(cornerRadius: 24))
     }
 }
 
@@ -53,9 +53,9 @@ struct ReceiptThumbnail: View {
         } else {
             Image(systemName: "receipt")
                 .font(.system(size: iconSize))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color(.field))
+                .background(Color(.backgroundField))
         }
     }
 }

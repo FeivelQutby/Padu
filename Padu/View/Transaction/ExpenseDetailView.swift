@@ -83,18 +83,18 @@ struct ExpenseDetailView: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
         .navigationTitle(screenTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text(screenTitle)
                     .font(.plusJakarta(17, .bold))
-                    .foregroundStyle(Color(ColorResource.label))
+                    .foregroundStyle(Color(ColorResource.textPrimary))
             }
         }
         .toolbar(.hidden, for: .tabBar)
-        .tint(Color(.brand))
+        .tint(Color(.brandPrimary))
         .task(id: record.hasPhoto) {
             photo = await transactions.photo(for: record)
         }

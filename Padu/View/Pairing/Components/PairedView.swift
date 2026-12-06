@@ -19,9 +19,9 @@ struct PairedView: View {
         PairingScaffold {
             Image(systemName: "checkmark")
                 .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(Color(.brand))
+                .foregroundStyle(Color(.brandPrimary))
                 .frame(width: 72, height: 72)
-                .background(Color(.accentSoft), in: .circle)
+                .background(Color(.brandAccentSoft), in: .circle)
                 .accessibilityHidden(true)
 
             PairingTitle(
@@ -47,12 +47,12 @@ struct PairedView: View {
 
                 Text("Combined income")
                     .font(.plusJakarta(14))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
             }
 
             Text(rupiah(totalIncome))
                 .font(.plusJakarta(32, .heavy))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
 
@@ -64,7 +64,7 @@ struct PairedView: View {
         .padding(20)
         .overlay {
             RoundedRectangle(cornerRadius: 28)
-                .strokeBorder(Color(.field))
+                .strokeBorder(Color(.backgroundField))
         }
     }
 
@@ -101,7 +101,7 @@ struct PairedView: View {
             Text(rupiah(amount))
                 .font(.plusJakarta(15, .bold))
         }
-        .foregroundStyle(Color(ColorResource.label))
+        .foregroundStyle(Color(ColorResource.textPrimary))
         .accessibilityElement(children: .combine)
     }
 
@@ -112,5 +112,5 @@ struct PairedView: View {
 
 #Preview {
     PairedView(pairing: PairingStore(), onGoHome: {})
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
 }

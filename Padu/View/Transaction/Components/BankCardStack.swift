@@ -53,5 +53,5 @@ struct BankCardStack: View {
 
 #Preview {
     BankCardStack()
-        .background(Color(.accentSoft))
+        .background(Color(.brandAccentSoft))
 }

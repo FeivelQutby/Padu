@@ -14,7 +14,7 @@ struct FormSectionTitle: View {
     var body: some View {
         Text(title)
             .font(.plusJakarta(22, .bold))
-            .foregroundStyle(Color(ColorResource.label))
+            .foregroundStyle(Color(ColorResource.textPrimary))
             .accessibilityAddTraits(.isHeader)
     }
 }
@@ -71,10 +71,10 @@ struct PaymentFields: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(label)
                         .font(.plusJakarta(14))
-                        .foregroundStyle(Color(.labelSecondary))
+                        .foregroundStyle(Color(.textSecondary))
                     Text(value ?? (isReading ? "Reading…" : "Not found"))
                         .font(.plusJakarta(17, .bold))
-                        .foregroundStyle(Color(ColorResource.label))
+                        .foregroundStyle(Color(ColorResource.textPrimary))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .contentTransition(.opacity)
@@ -84,12 +84,12 @@ struct PaymentFields: View {
 
                 Image(systemName: "pencil")
                     .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
             }
             .padding(.leading, 20)
             .padding(.trailing, 24)
             .frame(height: 72)
-            .background(Color(.field), in: .capsule)
+            .background(Color(.backgroundField), in: .capsule)
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)
@@ -100,7 +100,7 @@ struct PaymentFields: View {
         VStack(spacing: 16) {
             DatePicker("Date", selection: $pickedDate)
                 .datePickerStyle(.graphical)
-                .tint(Color(.brand))
+                .tint(Color(.brandPrimary))
 
             PrimaryButton(title: "Done") {
                 date = pickedDate
@@ -156,12 +156,12 @@ struct NoteSection: View {
 
             TextField("Add a note", text: $note)
                 .font(.plusJakarta(17, .bold))
-                .foregroundStyle(Color(ColorResource.label))
-                .tint(Color(.brand))
+                .foregroundStyle(Color(ColorResource.textPrimary))
+                .tint(Color(.brandPrimary))
                 .submitLabel(.done)
                 .padding(.horizontal, 20)
                 .frame(height: 54)
-                .background(Color(.field), in: .capsule)
+                .background(Color(.backgroundField), in: .capsule)
         }
     }
 }
@@ -180,7 +180,7 @@ struct SaveFooter: View {
                     .accessibilityHidden(true)
                 Text("\(partnerName) is notified when you save")
                     .font(.plusJakarta(14))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
             }
 
             PrimaryButton(title: title, action: action)

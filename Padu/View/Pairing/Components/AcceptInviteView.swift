@@ -33,7 +33,7 @@ struct AcceptInviteView: View {
             VStack(spacing: 0) {
                 ForEach(sharedItems, id: \.title) { item in
                     Rectangle()
-                        .fill(Color(.field))
+                        .fill(Color(.backgroundField))
                         .frame(height: 1)
                     row(icon: item.icon, title: item.title)
                 }
@@ -49,14 +49,14 @@ struct AcceptInviteView: View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .frame(width: 40, height: 40)
-                .background(Color(.field), in: .circle)
+                .background(Color(.backgroundField), in: .circle)
                 .accessibilityHidden(true)
 
             Text(title)
                 .font(.plusJakarta(15, .bold))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
 
             Spacer(minLength: 0)
         }
@@ -66,5 +66,5 @@ struct AcceptInviteView: View {
 
 #Preview {
     AcceptInviteView(inviterName: "Dimas", inviteeName: "Sari", onAccept: {}, onDismiss: {})
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
 }

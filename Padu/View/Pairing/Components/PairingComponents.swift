@@ -20,9 +20,9 @@ struct PairingScaffold<Content: View, Actions: View>: View {
                     Button(action: onClose) {
                         Image(systemName: "xmark")
                             .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(Color(ColorResource.label))
+                            .foregroundStyle(Color(ColorResource.textPrimary))
                             .frame(width: 44, height: 44)
-                            .background(Color(.surface).opacity(0.8), in: .circle)
+                            .background(Color(.backgroundSurface).opacity(0.8), in: .circle)
                             .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
                     }
                     .buttonStyle(.plain)
@@ -62,12 +62,12 @@ struct PairingTitle: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(title)
                 .font(.plusJakarta(30))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .accessibilityAddTraits(.isHeader)
 
             Text(subtitle)
                 .font(.plusJakarta(15))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
         }
     }
 }
@@ -85,10 +85,10 @@ struct PairingButton: View {
         Button(action: action) {
             Text(title)
                 .font(.plusJakarta(16, .bold))
-                .foregroundStyle(kind == .primary ? Color(.onBrand) : Color(ColorResource.label))
+                .foregroundStyle(kind == .primary ? Color(.textOnBrand) : Color(ColorResource.textPrimary))
                 .frame(maxWidth: .infinity)
                 .frame(height: 54)
-                .background(kind == .primary ? Color(.brand) : Color(.field), in: .capsule)
+                .background(kind == .primary ? Color(.brandPrimary) : Color(.backgroundField), in: .capsule)
         }
         .buttonStyle(.plain)
     }

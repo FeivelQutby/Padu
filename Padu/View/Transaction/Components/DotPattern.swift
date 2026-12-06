@@ -17,7 +17,7 @@ struct DotPattern: View {
             for x in stride(from: spacing, to: size.width, by: spacing) {
                 for y in stride(from: spacing, to: size.height, by: spacing) {
                     let dot = CGRect(x: x, y: y, width: dotSize, height: dotSize)
-                    context.fill(Path(ellipseIn: dot), with: .color(Color(.onBrand).opacity(0.1)))
+                    context.fill(Path(ellipseIn: dot), with: .color(Color(.textOnBrand).opacity(0.1)))
                 }
             }
         }
@@ -40,5 +40,5 @@ struct DotPattern: View {
 
 #Preview {
     DotPattern()
-        .background(Color(.brand))
+        .background(Color(.brandPrimary))
 }

@@ -20,7 +20,7 @@ struct PreferencesCard: View {
                 text(title: "Partner payments", detail: "Notify me when \(partnerName) records a payment")
                 Toggle("Partner payments", isOn: $pairing.notifiesPartnerPayments)
                     .labelsHidden()
-                    .tint(Color(.brand))
+                    .tint(Color(.brandPrimary))
             }
 
             HStack(spacing: 12) {
@@ -39,10 +39,10 @@ struct PreferencesCard: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.plusJakarta(15, .bold))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
             Text(detail)
                 .font(.plusJakarta(13))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -51,5 +51,5 @@ struct PreferencesCard: View {
 #Preview {
     PreferencesCard(pairing: PairingStore())
         .padding()
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
 }

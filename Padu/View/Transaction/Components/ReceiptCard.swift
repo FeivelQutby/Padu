@@ -38,13 +38,13 @@ struct ReceiptCard: View {
                 .font(.plusJakarta(17, .bold))
             Text("Photos are removed after the next month's recap. The amount, payee and note stay.")
                 .font(.plusJakarta(14))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
         }
-        .foregroundStyle(Color(ColorResource.label))
+        .foregroundStyle(Color(ColorResource.textPrimary))
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24)
         .padding(.vertical, 20)
-        .background(Color(.surface), in: .rect(cornerRadius: 24))
+        .background(Color(.backgroundSurface), in: .rect(cornerRadius: 24))
     }
 
     private var sharedOn: String {
@@ -61,5 +61,5 @@ struct ReceiptCard: View {
         ReceiptCard(record: TransactionRecord.samples[2])
     }
     .padding()
-    .background(Color(.background))
+    .background(Color(.backgroundScreen))
 }

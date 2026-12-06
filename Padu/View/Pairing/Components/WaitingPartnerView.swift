@@ -31,5 +31,5 @@ struct WaitingPartnerView: View {
 
 #Preview {
     WaitingPartnerView(userName: "Dimas", partnerName: "Sari", onClose: {}, onResend: {})
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
 }

@@ -23,9 +23,9 @@ struct EmptyExpensesCard: View {
         VStack(alignment: .leading, spacing: 0) {
             Image(systemName: "receipt")
                 .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(Color(.onBrand))
+                .foregroundStyle(Color(.textOnBrand))
                 .frame(width: 40, height: 40)
-                .background(Color(.brand), in: .circle)
+                .background(Color(.brandPrimary), in: .circle)
                 .accessibilityHidden(true)
 
             Text("Expenses will show up here")
@@ -36,10 +36,10 @@ struct EmptyExpensesCard: View {
                 .font(.plusJakarta(16))
                 .padding(.top, 6)
         }
-        .foregroundStyle(Color(ColorResource.label))
+        .foregroundStyle(Color(ColorResource.textPrimary))
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
-        .background(Color(.field), in: .rect(cornerRadius: 28))
+        .background(Color(.backgroundField), in: .rect(cornerRadius: 28))
     }
 }
 

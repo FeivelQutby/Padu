@@ -15,10 +15,10 @@ enum PartnerRole: String, CaseIterable, Codable {
     }
 
     var color: Color {
-        self == .husband ? Color(.husband) : Color(.wife)
+        self == .husband ? Color(.partnerHusband) : Color(.partnerWife)
     }
 
     var softColor: Color {
-        self == .husband ? Color(.husbandBg) : Color(.wifeBg)
+        self == .husband ? Color(.partnerHusbandBg) : Color(.partnerWifeBg)
     }
 }

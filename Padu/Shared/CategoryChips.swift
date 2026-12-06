@@ -17,10 +17,10 @@ enum ExpenseCategory: String, CaseIterable, Identifiable, Codable {
 
     var color: Color {
         switch self {
-        case .essential: Color(.essential)
-        case .secondary: Color(.secondary)
-        case .wants: Color(.wants)
-        case .unexpected: Color(.unexpected)
+        case .essential: Color(.categoryEssential)
+        case .secondary: Color(.categorySecondary)
+        case .wants: Color(.categoryWants)
+        case .unexpected: Color(.categoryUnexpected)
         }
     }
 }
@@ -53,14 +53,14 @@ struct CategoryChips: View {
         } label: {
             Text(category.rawValue)
                 .font(.plusJakarta(15, .medium))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .padding(.horizontal, 18)
                 .frame(height: height)
-                .background(isSelected ? category.color : Color(.field), in: .capsule)
+                .background(isSelected ? category.color : Color(.backgroundField), in: .capsule)
                 .overlay {
                     if isSelected {
                         Capsule()
-                            .strokeBorder(Color(.brand), lineWidth: 2)
+                            .strokeBorder(Color(.brandPrimary), lineWidth: 2)
                     }
                 }
         }

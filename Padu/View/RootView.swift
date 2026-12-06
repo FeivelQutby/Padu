@@ -142,7 +142,7 @@ struct RootView: View {
                 // Muncul di atas tab utama begitu partner accept
                 .fullScreenCover(isPresented: .constant(pairing.status == .paired)) {
                     PairedView(pairing: pairing, onGoHome: pairing.acknowledgePaired)
-                        .background(Color(.background))
+                        .background(Color(.backgroundScreen))
                 }
             }
         } else if showRegister {
@@ -188,7 +188,7 @@ struct RootView: View {
         VStack(spacing: 16) {
             Text("Couldn't load your account. Check your connection and try again.")
                 .font(.plusJakarta(15))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
                 .multilineTextAlignment(.center)
             PrimaryButton(title: "Try again") {
                 Task { await pairing.start(user: user) }
@@ -197,7 +197,7 @@ struct RootView: View {
                 Task { try? await session.signOut() }
             }
             .font(.plusJakarta(15, .bold))
-            .foregroundStyle(Color(ColorResource.label))
+            .foregroundStyle(Color(ColorResource.textPrimary))
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

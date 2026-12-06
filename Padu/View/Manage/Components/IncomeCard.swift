@@ -27,12 +27,12 @@ struct IncomeCard: View {
                 Spacer()
                 Text(pairing.isPaired ? "Combined" : "Only you")
                     .font(.plusJakarta(13))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
             }
 
             Text(rupiah(total))
                 .font(.plusJakarta(34, .bold))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
 
@@ -41,7 +41,7 @@ struct IncomeCard: View {
             row(name: "\(pairing.userName) (you)", initialName: pairing.userName,
                 amount: pairing.userIncome, role: pairing.userRole) {
                 Button(action: onEdit) {
-                    ManageIcon(name: "pencil", size: 32, background: Color(.field))
+                    ManageIcon(name: "pencil", size: 32, background: Color(.backgroundField))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Edit your income")
@@ -51,7 +51,7 @@ struct IncomeCard: View {
                 row(name: pairing.partnerName, initialName: pairing.partnerName,
                     amount: pairing.partnerIncome, role: pairing.partnerRole) {
                     // Pendapatan partner cuma bisa diubah dari HP partner
-                    ManageIcon(name: "lock", size: 32, background: Color(.field))
+                    ManageIcon(name: "lock", size: 32, background: Color(.backgroundField))
                 }
             }
         }
@@ -96,7 +96,7 @@ struct IncomeCard: View {
                 Text(rupiah(amount))
                     .font(.plusJakarta(16, .bold))
             }
-            .foregroundStyle(Color(ColorResource.label))
+            .foregroundStyle(Color(ColorResource.textPrimary))
 
             Spacer()
 
@@ -112,5 +112,5 @@ struct IncomeCard: View {
 #Preview {
     IncomeCard(pairing: PairingStore(), onEdit: {})
         .padding()
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
 }

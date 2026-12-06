@@ -52,7 +52,7 @@ struct PairingView: View {
                 invitePages
             }
         }
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
         .onChange(of: pairing.linkCode, initial: true) {
             openLink()
         }

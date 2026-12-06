@@ -18,26 +18,26 @@ struct WaitingHeader: View {
         VStack(spacing: 0) {
             Text(isInviteSent ? "Waiting for \(partnerName)" : "Invite \(partnerName)")
                 .font(.plusJakarta(34, .bold))
-                .foregroundStyle(Color(.onBrand).opacity(0.9))
+                .foregroundStyle(Color(.textOnBrand).opacity(0.9))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
 
             Text("Your totals, cards and expenses appear here once \(partnerName) joins Padu.")
                 .font(.plusJakarta(17))
-                .foregroundStyle(Color(.onBrand).opacity(0.7))
+                .foregroundStyle(Color(.textOnBrand).opacity(0.7))
                 .padding(.top, 14)
 
             Button(action: onInvite) {
                 Text(isInviteSent ? "Resend invite" : "Send invite")
                     .font(.plusJakarta(14))
-                    .foregroundStyle(Color(.onBrand).opacity(0.85))
+                    .foregroundStyle(Color(.textOnBrand).opacity(0.85))
                     .padding(.horizontal, 22)
                     .frame(height: 36)
-                    .background(Color(.onBrand).opacity(0.08), in: .capsule)
+                    .background(Color(.textOnBrand).opacity(0.08), in: .capsule)
                     .overlay {
                         Capsule()
-                            .strokeBorder(Color(.brand).opacity(0.8))
+                            .strokeBorder(Color(.brandPrimary).opacity(0.8))
                     }
                     .contentShape(.capsule)
             }

@@ -17,10 +17,10 @@ struct SplashView: View {
                 .frame(maxWidth: 284, maxHeight: 284)
             Text("Padu")
                 .font(.plusJakarta(64, .heavy))
-                .foregroundColor(Color(ColorResource.label))
+                .foregroundColor(Color(ColorResource.textPrimary))
             Text("Money, Together")
                 .font(.plusJakarta(16, .medium))
-                .foregroundColor(Color(.labelSecondary))
+                .foregroundColor(Color(.textSecondary))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {

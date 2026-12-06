@@ -60,13 +60,13 @@ struct OnboardingPageView: View {
 
     private var text: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("\(page.titleStart)\(Text(page.titleHighlight).foregroundStyle(Color(.brand)))\(page.titleEnd)")
+            Text("\(page.titleStart)\(Text(page.titleHighlight).foregroundStyle(Color(.brandPrimary)))\(page.titleEnd)")
                 .font(.plusJakarta(32))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
 
             Text(page.description)
                 .font(.plusJakarta(14))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)

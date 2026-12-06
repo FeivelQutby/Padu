@@ -17,7 +17,7 @@ struct WalkthroughStepView: View {
     var body: some View {
         VStack(spacing: 24) {
             RegisterHeader(
-                title: Text("How \(Text("Padu").foregroundStyle(Color(.brand))) works"),
+                title: Text("How \(Text("Padu").foregroundStyle(Color(.brandPrimary))) works"),
                 subtitle: "Three steps, every time you pay."
             )
 
@@ -25,17 +25,17 @@ struct WalkthroughStepView: View {
                 HStack(spacing: 14) {
                     Text("\(index + 1)")
                         .font(.plusJakarta(15, .bold))
-                        .foregroundStyle(Color(.onBrand))
+                        .foregroundStyle(Color(.textOnBrand))
                         .frame(width: 36, height: 36)
-                        .background(Color(ColorResource.label), in: .circle)
+                        .background(Color(ColorResource.textPrimary), in: .circle)
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(step.title)
                             .font(.plusJakarta(15, .bold))
-                            .foregroundStyle(Color(ColorResource.label))
+                            .foregroundStyle(Color(ColorResource.textPrimary))
                         Text(step.description)
                             .font(.plusJakarta(13))
-                            .foregroundStyle(Color(.labelSecondary))
+                            .foregroundStyle(Color(.textSecondary))
                     }
                 }
                 .registerCard()

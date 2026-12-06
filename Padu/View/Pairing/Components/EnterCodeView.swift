@@ -50,8 +50,8 @@ struct EnterCodeView: View {
         HStack(spacing: 12) {
             TextField("Invite code", text: $code)
                 .font(.plusJakarta(15))
-                .foregroundStyle(Color(ColorResource.label))
-                .tint(Color(.brand))
+                .foregroundStyle(Color(ColorResource.textPrimary))
+                .tint(Color(.brandPrimary))
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
                 .keyboardType(.asciiCapable)
@@ -62,13 +62,13 @@ struct EnterCodeView: View {
 
             Button("Paste", action: paste)
                 .font(.plusJakarta(15, .bold))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .buttonStyle(.plain)
         }
         .padding(.leading, 20)
         .padding(.trailing, 24)
         .frame(height: 52)
-        .background(Color(.field), in: .capsule)
+        .background(Color(.backgroundField), in: .capsule)
     }
 
     // Yang di-paste boleh kodenya saja atau link undangannya
@@ -86,5 +86,5 @@ struct EnterCodeView: View {
     @Previewable @State var code = "K7M2QX"
 
     EnterCodeView(userName: "Dimas", partnerName: "Sari", code: $code, onClose: {}, onSubmit: {}, onDismiss: {})
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
 }

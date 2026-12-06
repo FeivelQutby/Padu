@@ -75,13 +75,13 @@ struct BankStepView: View {
             HStack {
                 Text(category.rawValue)
                     .font(.plusJakarta(13, .semibold))
-                    .foregroundStyle(Color(ColorResource.label))
+                    .foregroundStyle(Color(ColorResource.textPrimary))
 
                 Spacer()
 
                 Text("\(selectedCount) selected")
                     .font(.plusJakarta(13))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
             }
             .padding(.horizontal, 4)
 
@@ -108,7 +108,7 @@ struct BankStepView: View {
             }
         } label: {
             shape
-                .fill(isSelected ? Color(.essential) : Color(.surface).opacity(0.7))
+                .fill(isSelected ? Color(.categoryEssential) : Color(.backgroundSurface).opacity(0.7))
                 .aspectRatio(1, contentMode: .fit)
                 .overlay {
                     bankLogo(bank)
@@ -116,7 +116,7 @@ struct BankStepView: View {
                 }
                 .overlay {
                     shape.strokeBorder(
-                        isSelected ? Color(.brand) : Color(.surface),
+                        isSelected ? Color(.brandPrimary) : Color(.backgroundSurface),
                         lineWidth: isSelected ? 2 : 1
                     )
                 }
@@ -124,7 +124,7 @@ struct BankStepView: View {
                     if isSelected {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 14))
-                            .foregroundStyle(Color(.onBrand), Color(.brand))
+                            .foregroundStyle(Color(.textOnBrand), Color(.brandPrimary))
                             .padding(6)
                     }
                 }
@@ -144,7 +144,7 @@ struct BankStepView: View {
         } else {
             Text(bank.rawValue)
                 .font(.plusJakarta(13, .bold))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }

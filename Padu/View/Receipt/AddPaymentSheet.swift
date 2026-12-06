@@ -27,7 +27,7 @@ struct AddPaymentSheet: View {
         )
         .presentationDetents([.height(height)])
         .presentationDragIndicator(.visible)
-        .presentationBackground(Color(.background))
+        .presentationBackground(Color(.backgroundScreen))
     }
 }
 

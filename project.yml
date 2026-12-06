@@ -88,6 +88,9 @@ targets:
       # Bundle ID yang beda butuh GoogleService-Info.plist yang beda (lihat Config/defaults.yml)
       - name: Use own GoogleService-Info.plist
         basedOnDependencyAnalysis: false
+        # File yang dibaca script dideklarasikan supaya jalan di dalam sandbox Xcode
+        inputFiles:
+          - $(SRCROOT)/$(PADU_FIREBASE_PLIST)
         script: |
           if [ -n "${PADU_FIREBASE_PLIST}" ]; then
             cp "${SRCROOT}/${PADU_FIREBASE_PLIST}" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist"
@@ -168,6 +171,9 @@ targets:
       # Bundle ID yang beda butuh GoogleService-Info.plist yang beda (lihat Config/defaults.yml)
       - name: Use own GoogleService-Info.plist
         basedOnDependencyAnalysis: false
+        # File yang dibaca script dideklarasikan supaya jalan di dalam sandbox Xcode
+        inputFiles:
+          - $(SRCROOT)/$(PADU_FIREBASE_PLIST)
         script: |
           if [ -n "${PADU_FIREBASE_PLIST}" ]; then
             cp "${SRCROOT}/${PADU_FIREBASE_PLIST}" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist"

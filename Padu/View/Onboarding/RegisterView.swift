@@ -80,9 +80,9 @@ struct RegisterView: View {
                 Button(action: goBack) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Color(ColorResource.label))
+                        .foregroundStyle(Color(ColorResource.textPrimary))
                         .frame(width: 40, height: 40)
-                        .background(Color(.surface).opacity(0.8), in: .circle)
+                        .background(Color(.backgroundSurface).opacity(0.8), in: .circle)
                         .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
                 }
                 .buttonStyle(.plain)
@@ -93,13 +93,13 @@ struct RegisterView: View {
                 HStack(spacing: 18) {
                     ForEach(progressSteps.indices, id: \.self) { item in
                         Capsule()
-                            .fill(item <= index ? Color(ColorResource.label) : Color(.surface).opacity(0.6))
+                            .fill(item <= index ? Color(ColorResource.textPrimary) : Color(.backgroundSurface).opacity(0.6))
                             .frame(height: 5)
                     }
                 }
                 Text("\(index + 1)/\(progressSteps.count)")
                     .font(.plusJakarta(12, .bold))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
             } else {
                 Spacer()
             }

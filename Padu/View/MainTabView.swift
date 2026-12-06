@@ -41,7 +41,7 @@ struct MainTabView: View {
                          selected: "sun.max", unselected: "sun.min")
             }
         }
-        .tint(Color(.brand))
+        .tint(Color(.brandPrimary))
     }
 
     private func tabLabel(_ title: String, page: Page, selected: String, unselected: String) -> some View {

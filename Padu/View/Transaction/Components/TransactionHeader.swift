@@ -17,7 +17,7 @@ struct TransactionHeader: View {
         VStack(spacing: 0) {
             Text("Spent this month")
                 .font(.plusJakarta(16))
-                .foregroundStyle(Color(.onBrand).opacity(0.85))
+                .foregroundStyle(Color(.textOnBrand).opacity(0.85))
                 .padding(.top, 124)
 
             // Angkanya memudar di ujung kiri dan kanan
@@ -27,7 +27,7 @@ struct TransactionHeader: View {
                 .minimumScaleFactor(0.5)
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color(.onBrand).opacity(0.65), Color(.onBrand), Color(.onBrand), Color(.onBrand).opacity(0.55)],
+                        colors: [Color(.textOnBrand).opacity(0.65), Color(.textOnBrand), Color(.textOnBrand), Color(.textOnBrand).opacity(0.55)],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
@@ -57,13 +57,13 @@ struct TransactionHeader: View {
             Text(trend)
         }
         .font(.plusJakarta(14))
-        .foregroundStyle(Color(.onBrand).opacity(0.9))
+        .foregroundStyle(Color(.textOnBrand).opacity(0.9))
         .padding(.horizontal, 20)
         .frame(height: 35)
-        .background(Color(.onBrand).opacity(0.08), in: .capsule)
+        .background(Color(.textOnBrand).opacity(0.08), in: .capsule)
         .overlay {
             Capsule()
-                .strokeBorder(Color(.brand).opacity(0.8))
+                .strokeBorder(Color(.brandPrimary).opacity(0.8))
         }
         .accessibilityElement(children: .combine)
     }
@@ -79,9 +79,9 @@ extension View {
                 ZStack {
                     LinearGradient(
                         colors: [
-                            Color(.brand),
-                            Color(.brand).mix(with: Color(.accentSoft), by: 0.45),
-                            Color(.accentSoft)
+                            Color(.brandPrimary),
+                            Color(.brandPrimary).mix(with: Color(.brandAccentSoft), by: 0.45),
+                            Color(.brandAccentSoft)
                         ],
                         startPoint: .top,
                         endPoint: .bottom
@@ -92,7 +92,7 @@ extension View {
             .clipShape(.rect(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
             // Sambungan warna ke atas supaya nggak ada celah waktu layar ditarik ke bawah
             .background(alignment: .top) {
-                Color(.brand)
+                Color(.brandPrimary)
                     .frame(height: 600)
                     .offset(y: -600)
             }

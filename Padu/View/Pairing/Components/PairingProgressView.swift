@@ -29,5 +29,5 @@ struct PairingProgressView: View {
 
 #Preview {
     PairingProgressView(inviterName: "Dimas", inviteeName: "Sari", onClose: {})
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
 }
