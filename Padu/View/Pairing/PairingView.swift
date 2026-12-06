@@ -19,6 +19,14 @@ struct PairingView: View {
     }
 
     @State private var joinStep: JoinStep?
+
+    /// - Parameter startsWithCode: true kalau user memilih "I have an invite code" di register,
+    ///   jadi langsung ke layar input kode.
+    init(pairing: PairingStore, startsWithCode: Bool = false, onFinish: @escaping () -> Void) {
+        self.pairing = pairing
+        self.onFinish = onFinish
+        _joinStep = State(initialValue: startsWithCode ? JoinStep.enterCode : nil)
+    }
     @State private var code = ""
     // Lagi cek kode ke server, cegah tap dobel
     @State private var isChecking = false

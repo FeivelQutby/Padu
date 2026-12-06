@@ -20,7 +20,13 @@ struct PrimaryButton: View {
             .foregroundStyle(Color(.textOnBrand))
             .frame(maxWidth: .infinity)
             .frame(height: 54)
-            .background(Color(.brandPrimary),in: .capsule
+            .background(
+                LinearGradient(
+                    colors: [Color(.brandPrimary), Color(.brandPrimaryEnd)],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                ),
+                in: .capsule
             )
             .opacity(isEnabled ? 1 : 0.45)
         }

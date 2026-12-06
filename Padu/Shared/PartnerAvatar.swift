@@ -20,7 +20,7 @@ struct PartnerAvatar: View {
             .frame(width: size, height: size)
             .background(role.softColor, in: .circle)
             .overlay {
-                Circle().strokeBorder(Color(.backgroundSurface), lineWidth: 2)
+                Circle().strokeBorder(Color(.backgroundSurface), lineWidth: 1)
             }
             .accessibilityLabel(name)
     }

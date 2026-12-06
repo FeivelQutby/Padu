@@ -23,14 +23,11 @@ struct TransactionRow: View {
                 Text(record.title)
                     .font(.plusJakarta(18, .semibold))
                     .foregroundStyle(Color(ColorResource.textPrimary))
-                Text("\(record.shortDate) · \(record.person) · \(record.tag)")
+                Text("\(record.person) · \(record.tag) · \(record.rowTime)")
                     .font(.plusJakarta(13))
                     .foregroundStyle(Color(.textSecondary))
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
-                Text(record.recordedAt)
-                    .font(.plusJakarta(13))
-                    .foregroundStyle(Color(.textSecondary))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             

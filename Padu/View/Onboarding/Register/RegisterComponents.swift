@@ -45,3 +45,23 @@ extension View {
             }
     }
 }
+
+// Catatan kecil dengan ikon gembok di bawah kartu isian
+struct RegisterNote: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "lock")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Color(.textPrimary))
+                .frame(width: 32, height: 32)
+                .background(Color(.brandAccentSoft), in: .circle)
+
+            Text(text)
+                .font(.plusJakarta(12))
+                .foregroundStyle(Color(.textSecondary))
+        }
+        .registerCard()
+    }
+}

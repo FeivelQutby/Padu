@@ -51,6 +51,15 @@ struct TransactionRecord: Identifiable, Codable {
         return "\(day), \(time)"
     }
 
+    // Di baris list: jamnya kalau hari ini, selain itu tanggalnya (jam lengkap ada di halaman detail)
+    var rowTime: String {
+        if Calendar.current.isDateInToday(date) {
+            return date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)
+                .locale(Self.dateLocale))
+        }
+        return date.formatted(.dateTime.month(.abbreviated).day().locale(Self.dateLocale))
+    }
+
     var tag: String {
         if isUploading { return "Uploading" }
         if isWaitingToSync { return "Waiting to sync" }

@@ -198,6 +198,9 @@ final class PairingStore {
         updated.banks = draft.banks
         profile = updated
         unsavedDraft = nil
+        // Field ini belum ada di profil Firestore (firestore.rules nolak field yang nggak dikenal),
+        // jadi sementara disimpan di HP
+        UserDefaults.standard.set(draft.expenses, forKey: "frequentExpenses.\(userId)")
         do {
             try await service.saveProfile(updated, inviteCode: ownInviteCode)
         } catch {

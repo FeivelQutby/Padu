@@ -6,5 +6,5 @@ settings:
     # Dari GoogleService-Info.plist milik bundle ID di atas (CLIENT_ID dan REVERSED_CLIENT_ID)
     PADU_GOOGLE_CLIENT_ID: 1083745902092-ncquqen65dhonc95gtoba52pagoel821.apps.googleusercontent.com
     PADU_GOOGLE_URL_SCHEME: com.googleusercontent.apps.1083745902092-ncquqen65dhonc95gtoba52pagoel821
-    # Kosong = pakai Padu/GoogleService-Info.plist. Isi path (dari root repo) kalau bundle ID kamu beda
-    PADU_FIREBASE_PLIST: ""
+    # Path dari root repo. Kalau bundle ID kamu beda, timpa di project.local.yml
+    PADU_FIREBASE_PLIST: Padu/GoogleService-Info.plist

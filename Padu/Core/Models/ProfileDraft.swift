@@ -9,4 +9,6 @@ struct ProfileDraft: Equatable, Sendable {
     var role: PartnerRole
     var incomeIdr: Int
     var banks: [String]
+    /// Pengeluaran rutin yang dipilih waktu register. Belum disimpan ke Firestore (lihat PairingStore)
+    var expenses: [String] = []
 }

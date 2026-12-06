@@ -25,7 +25,10 @@ targets:
     platform: iOS
     scheme: {} # ditulis ke project, jadi nggak hilang waktu generate ulang
     sources:
-      - Padu # GoogleService-Info.plist must be inside this folder
+      - path: Padu
+        # Plist Firebase nggak disalin sebagai resource biasa, tapi lewat script di bawah
+        excludes:
+          - GoogleService-Info.plist
     dependencies:
       - package: Firebase
         product: FirebaseCore
@@ -86,15 +89,15 @@ targets:
         GIDClientID: $(PADU_GOOGLE_CLIENT_ID)
     postBuildScripts:
       # Bundle ID yang beda butuh GoogleService-Info.plist yang beda (lihat Config/defaults.yml)
-      - name: Use own GoogleService-Info.plist
+      - name: Copy GoogleService-Info.plist
         basedOnDependencyAnalysis: false
-        # File yang dibaca script dideklarasikan supaya jalan di dalam sandbox Xcode
+        # Input dan output dideklarasikan supaya jalan di dalam sandbox script Xcode
         inputFiles:
           - $(SRCROOT)/$(PADU_FIREBASE_PLIST)
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
         script: |
-          if [ -n "${PADU_FIREBASE_PLIST}" ]; then
-            cp "${SRCROOT}/${PADU_FIREBASE_PLIST}" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist"
-          fi
+          cp "${SCRIPT_INPUT_FILE_0}" "${SCRIPT_OUTPUT_FILE_0}"
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
@@ -117,7 +120,6 @@ targets:
       - Padu/Shared # kode dan warna yang dipakai bareng app
       - Padu/Fonts
       # Supaya extension bisa langsung kirim ke Firestore
-      - path: Padu/GoogleService-Info.plist
       - path: Padu/Core/Models/Pair.swift
       - path: Padu/Core/Services/Transactions/TransactionService.swift
       - path: Padu/Core/Services/Transactions/FirestoreTransactionService.swift
@@ -169,15 +171,15 @@ targets:
           - PlusJakartaSans-ExtraBoldItalic.ttf
     postBuildScripts:
       # Bundle ID yang beda butuh GoogleService-Info.plist yang beda (lihat Config/defaults.yml)
-      - name: Use own GoogleService-Info.plist
+      - name: Copy GoogleService-Info.plist
         basedOnDependencyAnalysis: false
-        # File yang dibaca script dideklarasikan supaya jalan di dalam sandbox Xcode
+        # Input dan output dideklarasikan supaya jalan di dalam sandbox script Xcode
         inputFiles:
           - $(SRCROOT)/$(PADU_FIREBASE_PLIST)
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
         script: |
-          if [ -n "${PADU_FIREBASE_PLIST}" ]; then
-            cp "${SRCROOT}/${PADU_FIREBASE_PLIST}" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist"
-          fi
+          cp "${SCRIPT_INPUT_FILE_0}" "${SCRIPT_OUTPUT_FILE_0}"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(PADU_BUNDLE_ID).Share # harus diawali Bundle ID app

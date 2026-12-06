@@ -50,18 +50,7 @@ struct IncomeStepView: View {
             }
             .registerCard()
 
-            HStack(spacing: 12) {
-                Image(systemName: "lock")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color(ColorResource.textPrimary))
-                    .frame(width: 32, height: 32)
-                    .background(Color(.brandAccentSoft), in: .circle)
-
-                Text("Only you and your partner can see this. Change it anytime in Manage.")
-                    .font(.plusJakarta(12))
-                    .foregroundStyle(Color(.textSecondary))
-            }
-            .registerCard()
+            RegisterNote(text: "Only you and your partner can see this. Change it anytime in Manage.")
         }
         .contentShape(.rect)
         .onTapGesture { isIncomeFocused = false }

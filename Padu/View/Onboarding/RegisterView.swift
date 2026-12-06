@@ -7,47 +7,43 @@
 
 import SwiftUI
 
-struct RegisterView: View {
-    let signIn: SocialSignInViewModel
-    var onBack: () -> Void
-    var onFinish: (ProfileDraft) -> Void
+/// Ke mana user diarahkan begitu register selesai
+enum PairingEntry {
+    /// "Invite my partner": kode dan link undangan
+    case invite
+    /// "I have an invite code": langsung ke input kode
+    case code
+}
 
-    enum Step: Int {
-        case signIn, profile, income, banks, walkthrough
+// Enam langkah setelah login: nama, role, income, expenses, banks, lalu ajakan pairing
+struct RegisterView: View {
+    var onFinish: (ProfileDraft, PairingEntry) -> Void
+
+    enum Step: Int, CaseIterable {
+        case name, role, income, expenses, banks, pair
     }
 
-    @State private var step: Step
+    @State private var step = Step.name
 
     // Disimpan ke profil begitu register selesai (lihat onFinish)
     @State private var name: String
-
-    /// - Parameter signedInUser: kalau sudah login (baru sign in, atau app ditutup di tengah
-    ///   register), langsung mulai dari langkah profile.
-    init(
-        signIn: SocialSignInViewModel,
-        signedInUser: AppUser?,
-        onBack: @escaping () -> Void,
-        onFinish: @escaping (ProfileDraft) -> Void
-    ) {
-        self.signIn = signIn
-        self.onBack = onBack
-        self.onFinish = onFinish
-        _step = State(initialValue: signedInUser == nil ? .signIn : .profile)
-        _name = State(initialValue: signedInUser?.displayName ?? "")
-    }
     @State private var role = PartnerRole.husband
     @State private var income = 0
+    @State private var expenses: Set<FrequentExpense> = []
     @State private var banks: Set<Bank> = []
 
-    // Cuma profile, income, dan banks yang punya progress bar
-    private let progressSteps: [Step] = [.profile, .income, .banks]
+    /// - Parameter signedInUser: user yang baru login. Namanya diisi otomatis dari akun Apple/Google.
+    init(signedInUser: AppUser?, onFinish: @escaping (ProfileDraft, PairingEntry) -> Void) {
+        self.onFinish = onFinish
+        _name = State(initialValue: String((signedInUser?.displayName ?? "").prefix(ProfileDraft.maxNameLength)))
+    }
 
     private var canContinue: Bool {
         switch step {
-        case .profile: !name.trimmingCharacters(in: .whitespaces).isEmpty
+        case .name: !name.trimmingCharacters(in: .whitespaces).isEmpty
         case .income: income > 0
         case .banks: !banks.isEmpty
-        case .walkthrough, .signIn: true
+        case .role, .expenses, .pair: true
         }
     }
 
@@ -75,12 +71,12 @@ struct RegisterView: View {
 
     private var topBar: some View {
         HStack(spacing: 12) {
-            // Di profile nggak ada back: sebelumnya cuma sign in, dan user sudah login
-            if step != .profile {
+            // Di langkah pertama nggak ada back: sebelumnya cuma sign in, dan user sudah login
+            if step != .name {
                 Button(action: goBack) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Color(ColorResource.textPrimary))
+                        .foregroundStyle(Color(.textPrimary))
                         .frame(width: 40, height: 40)
                         .background(Color(.backgroundSurface).opacity(0.8), in: .circle)
                         .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
@@ -89,100 +85,100 @@ struct RegisterView: View {
                 .accessibilityLabel("Back")
             }
 
-            if let index = progressSteps.firstIndex(of: step) {
-                HStack(spacing: 18) {
-                    ForEach(progressSteps.indices, id: \.self) { item in
-                        Capsule()
-                            .fill(item <= index ? Color(ColorResource.textPrimary) : Color(.backgroundSurface).opacity(0.6))
-                            .frame(height: 5)
-                    }
+            HStack(spacing: 6) {
+                ForEach(Step.allCases, id: \.self) { item in
+                    Capsule()
+                        .fill(item.rawValue <= step.rawValue ? Color(.textPrimary) : Color(.backgroundSurface).opacity(0.6))
+                        .frame(height: 4)
                 }
-                Text("\(index + 1)/\(progressSteps.count)")
-                    .font(.plusJakarta(12, .bold))
-                    .foregroundStyle(Color(.textSecondary))
-            } else {
-                Spacer()
             }
+            Text("\(step.rawValue + 1)/\(Step.allCases.count)")
+                .font(.plusJakarta(12, .bold))
+                .foregroundStyle(Color(.textSecondary))
         }
         .frame(height: 40)
         .padding(.horizontal, 16)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Step \(step.rawValue + 1) of \(Step.allCases.count)")
     }
 
     @ViewBuilder
     private var stepContent: some View {
         switch step {
-        case .profile:
-            ProfileStepView(name: $name, role: $role)
+        case .name:
+            NameStepView(name: $name)
+        case .role:
+            RoleStepView(role: $role)
         case .income:
             IncomeStepView(income: $income)
+        case .expenses:
+            ExpensesStepView(selected: $expenses)
         case .banks:
             BankStepView(selectedBanks: $banks)
-        case .walkthrough:
-            WalkthroughStepView()
-        case .signIn:
-            RegisterHeader(
-                title: Text("Sign in to Padu"),
-                subtitle: "So you and your partner can share records. We never post anything."
-            )
+        case .pair:
+            PairStepView(userName: name)
         }
     }
 
     @ViewBuilder
     private var bottomBar: some View {
-        if step == .signIn {
-            SignInButtons(
-                isLoading: signIn.isLoading,
-                errorMessage: signIn.errorMessage,
-                onApple: { Task { didSignIn(await signIn.signInWithApple()) } },
-                onGoogle: { Task { didSignIn(await signIn.signInWithGoogle()) } }
-            )
+        if step == .pair {
+            VStack(spacing: 12) {
+                PrimaryButton(title: "Invite my partner") { finish(.invite) }
+                OutlineButton(title: "I have an invite code") { finish(.code) }
+            }
         } else {
-            PrimaryButton(
-                title: "Continue",
-                action: goForward
-            )
-            .disabled(!canContinue)
+            PrimaryButton(title: step == .banks ? "Continue" : "Next", action: goForward)
+                .disabled(!canContinue)
         }
-    }
-
-    // Lanjut ke profile cuma kalau login berhasil. Nama diisi otomatis dari akun Apple/Google.
-    private func didSignIn(_ user: AppUser?) {
-        guard let user else { return }
-        if name.trimmingCharacters(in: .whitespaces).isEmpty, let displayName = user.displayName {
-            name = displayName
-        }
-        goForward()
     }
 
     private func goForward() {
-        // Nggak ada langkah berikutnya artinya register sudah selesai
-        guard let next = Step(rawValue: step.rawValue + 1) else {
-            onFinish(ProfileDraft(
-                name: name.trimmingCharacters(in: .whitespaces),
-                role: role,
-                incomeIdr: income,
-                // Urutannya ikut urutan tile di layar
-                banks: Bank.allCases.filter(banks.contains).map(\.rawValue)
-            ))
-            return
-        }
+        guard let next = Step(rawValue: step.rawValue + 1) else { return }
         withAnimation { step = next }
     }
 
     private func goBack() {
-        guard let previous = Step(rawValue: step.rawValue - 1) else {
-            onBack()
-            return
-        }
+        guard let previous = Step(rawValue: step.rawValue - 1) else { return }
         withAnimation { step = previous }
+    }
+
+    private func finish(_ entry: PairingEntry) {
+        onFinish(
+            ProfileDraft(
+                name: name.trimmingCharacters(in: .whitespaces),
+                role: role,
+                incomeIdr: income,
+                // Urutannya ikut urutan tile di layar
+                banks: Bank.allCases.filter(banks.contains).map(\.rawValue),
+                expenses: FrequentExpense.allCases.filter(expenses.contains).map(\.rawValue)
+            ),
+            entry
+        )
+    }
+}
+
+// Tombol bergaris tepi di bawah tombol utama
+private struct OutlineButton: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.plusJakarta(17, .bold))
+                .foregroundStyle(Color(.brandPrimary))
+                .frame(maxWidth: .infinity)
+                .frame(height: 54)
+                .overlay {
+                    Capsule().strokeBorder(Color(.brandPrimary), lineWidth: 2)
+                }
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
     }
 }
 
 #Preview {
-    RegisterView(
-        signIn: AppContainer.live().makeSocialSignInViewModel(),
-        signedInUser: nil,
-        onBack: {},
-        onFinish: { _ in }
-    )
+    RegisterView(signedInUser: nil, onFinish: { _, _ in })
 }
