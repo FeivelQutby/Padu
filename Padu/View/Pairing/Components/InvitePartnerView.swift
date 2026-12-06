@@ -10,14 +10,22 @@ import SwiftUI
 struct InvitePartnerView: View {
     let inviteCode: String
     let inviteLink: String
+    var closeSymbol = "xmark"
+    /// false selama kode undangan masih dibuat di server
+    var isReady = true
     var onClose: () -> Void
-    var onShare: () -> Void
+    /// Buka share sheet; closure diisi true kalau undangan benar-benar terkirim
+    var onShare: (@escaping (Bool) -> Void) -> Void
+    /// Dipanggil saat "I sent my invite" ditekan, pindah ke "Waiting for partner"
+    var onSent: () -> Void
     var onEnterCode: () -> Void
 
     @State private var isCopied = false
+    /// Tombol bawah baru aktif setelah link disalin atau dibagikan
+    @State private var hasSent = false
 
     var body: some View {
-        PairingScaffold(onClose: onClose) {
+        PairingScaffold(onClose: onClose, closeSymbol: closeSymbol) {
             Image(systemName: "person.2")
                 .font(.system(size: 20, weight: .medium))
                 .foregroundStyle(Color(.brandPrimary))
@@ -31,12 +39,23 @@ struct InvitePartnerView: View {
             )
             .padding(.top, 24)
 
-            linkField
-                .padding(.top, 24)
+            HStack(spacing: 12) {
+                linkField
+                shareButton
+            }
+            .padding(.top, 24)
+
+            Button("I have an invite code", action: onEnterCode)
+                .font(.plusJakarta(15, .semibold))
+                .foregroundStyle(Color(.brandPrimary))
+                .buttonStyle(.plain)
+                .padding(.top, 20)
 
         } actions: {
-            PairingButton(title: "Send invite", action: onShare)
-            PairingButton(title: "I have an invite code", kind: .secondary, action: onEnterCode)
+            PairingButton(title: "I sent my invite", action: onSent)
+                .disabled(!hasSent)
+                .opacity(hasSent ? 1 : 0.45)
+                .animation(.easeOut(duration: 0.2), value: hasSent)
         }
     }
 
@@ -60,47 +79,33 @@ struct InvitePartnerView: View {
         .background(Color(.backgroundField), in: .capsule)
     }
 
-    private func channelRow(title: String, icon: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon)
+    private var shareButton: some View {
+        Button {
+            guard isReady else { return }
+            onShare { completed in
+                if completed { hasSent = true }
+            }
+        } label: {
+            Image(systemName: "square.and.arrow.up")
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(Color(ColorResource.textPrimary))
-                .frame(width: 40, height: 40)
+                .frame(width: 52, height: 52)
                 .background(Color(.backgroundField), in: .circle)
-                .accessibilityHidden(true)
-
-            Text(title)
-                .font(.plusJakarta(15, .bold))
-                .foregroundStyle(Color(ColorResource.textPrimary))
-
-            Spacer()
-
-            // iOS nggak bisa langsung buka AirDrop dkk, jadi lewat share sheet
-            Button {
-                if title == "Copy link" {
-                    copyLink()
-                } else {
-                    onShare()
-                }
-            } label: {
-                Text("Send")
-                    .font(.plusJakarta(14, .semibold))
-                    .foregroundStyle(Color(ColorResource.textPrimary))
-                    .frame(width: 70, height: 36)
-                    .background(Color(.backgroundField), in: .capsule)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Send via \(title)")
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Share invite")
     }
 
     private func copyLink() {
+        // Jangan menyalin link yang kodenya masih "······"
+        guard isReady else { return }
         UIPasteboard.general.string = "https://\(inviteLink)"
         isCopied = true
+        hasSent = true
     }
 }
 
 #Preview {
-    InvitePartnerView(inviteCode: "K7M2QX", inviteLink: "padu.app/join/K7M2QX", onClose: {}, onShare: {}, onEnterCode: {})
+    InvitePartnerView(inviteCode: "K7M2QX", inviteLink: "padu.app/join/K7M2QX", onClose: {}, onShare: { _ in }, onSent: {}, onEnterCode: {})
         .background(Color(.backgroundScreen))
 }

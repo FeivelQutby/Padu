@@ -12,7 +12,6 @@ struct AcceptInviteView: View {
     let inviterName: String
     let inviteeName: String
     var onAccept: () -> Void
-    var onDismiss: () -> Void
 
     private let sharedItems: [(icon: String, title: String)] = [
         ("wallet.bifold", "Expenses you record"),
@@ -21,7 +20,7 @@ struct AcceptInviteView: View {
     ]
 
     var body: some View {
-        PairingScaffold(onClose: onDismiss) {
+        PairingScaffold {
             PairingDotCard(userName: inviterName, partnerName: inviteeName)
 
             PairingTitle(
@@ -41,7 +40,6 @@ struct AcceptInviteView: View {
             .padding(.top, 16)
         } actions: {
             PairingButton(title: "Accept and join", action: onAccept)
-            PairingButton(title: "Not now", kind: .secondary, action: onDismiss)
         }
     }
 
@@ -65,6 +63,6 @@ struct AcceptInviteView: View {
 }
 
 #Preview {
-    AcceptInviteView(inviterName: "Dimas", inviteeName: "Sari", onAccept: {}, onDismiss: {})
+    AcceptInviteView(inviterName: "Dimas", inviteeName: "Sari", onAccept: {})
         .background(Color(.backgroundScreen))
 }

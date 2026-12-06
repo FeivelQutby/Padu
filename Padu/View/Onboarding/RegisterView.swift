@@ -17,13 +17,17 @@ enum PairingEntry {
 
 // Enam langkah setelah login: nama, role, income, expenses, banks, lalu ajakan pairing
 struct RegisterView: View {
-    var onFinish: (ProfileDraft, PairingEntry) -> Void
+    let pairing: PairingStore
+    /// Dipanggil kalau user selesai dari pairing (Done, atau sudah paired), artinya register selesai
+    var onDone: () -> Void
 
     enum Step: Int, CaseIterable {
         case name, role, income, expenses, banks, pair
     }
 
     @State private var step = Step.name
+    // Pairing dibuka di dalam register, jadi tombol back-nya bisa kembali ke langkah "Pair with your partner"
+    @State private var pairingEntry: PairingEntry?
 
     // Disimpan ke profil begitu register selesai (lihat onFinish)
     @State private var name: String
@@ -33,8 +37,9 @@ struct RegisterView: View {
     @State private var banks: Set<Bank> = []
 
     /// - Parameter signedInUser: user yang baru login. Namanya diisi otomatis dari akun Apple/Google.
-    init(signedInUser: AppUser?, onFinish: @escaping (ProfileDraft, PairingEntry) -> Void) {
-        self.onFinish = onFinish
+    init(signedInUser: AppUser?, pairing: PairingStore, onDone: @escaping () -> Void) {
+        self.pairing = pairing
+        self.onDone = onDone
         _name = State(initialValue: String((signedInUser?.displayName ?? "").prefix(ProfileDraft.maxNameLength)))
     }
 
@@ -48,6 +53,19 @@ struct RegisterView: View {
     }
 
     var body: some View {
+        if let entry = pairingEntry {
+            PairingView(
+                pairing: pairing,
+                startsWithCode: entry == .code,
+                onBack: { withAnimation { pairingEntry = nil } },
+                onFinish: onDone
+            )
+        } else {
+            steps
+        }
+    }
+
+    private var steps: some View {
         VStack(spacing: 20) {
             topBar
 
@@ -144,17 +162,17 @@ struct RegisterView: View {
     }
 
     private func finish(_ entry: PairingEntry) {
-        onFinish(
-            ProfileDraft(
+        let draft = ProfileDraft(
                 name: name.trimmingCharacters(in: .whitespaces),
                 role: role,
                 incomeIdr: income,
                 // Urutannya ikut urutan tile di layar
                 banks: Bank.allCases.filter(banks.contains).map(\.rawValue),
                 expenses: FrequentExpense.allCases.filter(expenses.contains).map(\.rawValue)
-            ),
-            entry
         )
+        // Profil disimpan dulu karena kode undangan dibuat dari profil
+        Task { await pairing.completeRegistration(draft) }
+        withAnimation { pairingEntry = entry }
     }
 }
 
@@ -180,5 +198,5 @@ private struct OutlineButton: View {
 }
 
 #Preview {
-    RegisterView(signedInUser: nil, onFinish: { _, _ in })
+    RegisterView(signedInUser: nil, pairing: PairingStore(), onDone: {})
 }

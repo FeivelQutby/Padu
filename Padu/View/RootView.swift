@@ -14,8 +14,9 @@ struct RootView: View {
     @State private var hasLaunched = false
     @State private var showSplash = true
     @State private var showPairing = false
-    // true kalau user memilih "I have an invite code" di akhir register
-    @State private var pairingStartsWithCode = false
+    // true selama register belum selesai, termasuk waktu pairing di akhir register.
+    // Tanpa ini register hilang begitu profil tersimpan, dan back nggak bisa kembali ke langkah terakhir.
+    @State private var isRegistering = false
     @State private var pairing: PairingStore
     @State private var transactions: TransactionStore
     @State private var page = MainTabView.Page.transaction
@@ -62,7 +63,7 @@ struct RootView: View {
         }
         // Data register ditolak server: kasih tahu, dan bisa dikirim ulang tanpa ngetik lagi
         .alert("Couldn't save your profile", isPresented: isShowingSaveError, presenting: pairing.unsavedDraft) { draft in
-            Button("Try again") { finishRegistration(draft, entry: .invite) }
+            Button("Try again") { Task { await pairing.completeRegistration(draft) } }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("Your details weren't saved. Try sending them again.")
@@ -97,12 +98,12 @@ struct RootView: View {
         // Selama belum paired, pairing dibuka lagi tiap app dijalankan atau habis login
         .onChange(of: loadedUserId) { _, id in
             guard id != nil else { return }
-            pairingStartsWithCode = false
             showPairing = pairing.isRegistered && !pairing.isPaired
         }
         .onChange(of: session.currentUser?.id) { _, id in
             guard id == nil else { return }
             showPairing = false
+            isRegistering = false
             page = .transaction
         }
         // Google Sign-In balik ke app lewat URL
@@ -110,7 +111,6 @@ struct RootView: View {
             _ = container.googleSignIn.handle(url)
             // Kalau belum register, kodenya disimpan dulu dan dipakai begitu pairing muncul
             if pairing.receive(url), pairing.isRegistered {
-                pairingStartsWithCode = false
                 withAnimation { showPairing = true }
             }
         }
@@ -129,17 +129,16 @@ struct RootView: View {
                 loading
             } else if pairing.loadFailed {
                 loadError(user)
-            } else if !pairing.isRegistered {
+            } else if !pairing.isRegistered || isRegistering {
                 register(for: user)
             } else if showPairing {
-                PairingView(pairing: pairing, startsWithCode: pairingStartsWithCode) {
+                PairingView(pairing: pairing) {
                     // Habis paired tujuannya Home, selain itu balik ke tab sebelumnya
                     if pairing.isPaired { page = .transaction }
                     withAnimation { showPairing = false }
                 }
             } else {
                 MainTabView(session: session, pairing: pairing, transactions: transactions, selection: $page) {
-                    pairingStartsWithCode = false
                     withAnimation { showPairing = true }
                 }
                 // Muncul di atas tab utama begitu partner accept
@@ -154,13 +153,15 @@ struct RootView: View {
     }
 
     private func register(for user: AppUser) -> some View {
-        RegisterView(signedInUser: user, onFinish: finishRegistration)
+        RegisterView(signedInUser: user, pairing: pairing, onDone: finishRegistration)
+            .onAppear { isRegistering = true }
     }
 
-    private func finishRegistration(_ draft: ProfileDraft, entry: PairingEntry = .invite) {
-        pairingStartsWithCode = entry == .code
-        Task { await pairing.completeRegistration(draft) }
-        withAnimation { showPairing = true }
+    // Done di pairing: ke Home. Kalau partner belum gabung, Home-nya versi "belum paired".
+    private func finishRegistration() {
+        if pairing.isPaired { page = .transaction }
+        showPairing = false
+        withAnimation { isRegistering = false }
     }
 
     private var isShowingSaveError: Binding<Bool> {

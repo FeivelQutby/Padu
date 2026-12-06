@@ -90,7 +90,6 @@ enum InviteError: Equatable {
 struct InviteErrorView: View {
     let error: InviteError
     var onRetry: () -> Void
-    var onDismiss: () -> Void
 
     var body: some View {
         PairingScaffold {
@@ -114,7 +113,6 @@ struct InviteErrorView: View {
             .padding(.top, 20)
         } actions: {
             PairingButton(title: error.retryTitle, action: onRetry)
-            PairingButton(title: "Not now", kind: .secondary, action: onDismiss)
         }
     }
 
@@ -144,11 +142,11 @@ struct InviteErrorView: View {
 }
 
 #Preview("Code not found") {
-    InviteErrorView(error: .codeNotFound, onRetry: {}, onDismiss: {})
+    InviteErrorView(error: .codeNotFound, onRetry: {})
         .background(Color(.backgroundScreen))
 }
 
 #Preview("Invite full") {
-    InviteErrorView(error: .inviteFull, onRetry: {}, onDismiss: {})
+    InviteErrorView(error: .inviteFull, onRetry: {})
         .background(Color(.backgroundScreen))
 }

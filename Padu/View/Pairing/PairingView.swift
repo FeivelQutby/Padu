@@ -9,7 +9,11 @@ import SwiftUI
 
 struct PairingView: View {
     let pairing: PairingStore
+    /// Kalau ada (dibuka dari register), tombol kiri atas kembali ke langkah "Pair with your partner"
+    /// dan bukan menutup pairing.
+    var onBack: (() -> Void)?
     var onFinish: () -> Void
+    private let startsWithCode: Bool
 
     // Alur gabung pakai kode, nil artinya lagi nggak di alur ini
     private enum JoinStep {
@@ -22,8 +26,15 @@ struct PairingView: View {
 
     /// - Parameter startsWithCode: true kalau user memilih "I have an invite code" di register,
     ///   jadi langsung ke layar input kode.
-    init(pairing: PairingStore, startsWithCode: Bool = false, onFinish: @escaping () -> Void) {
+    init(
+        pairing: PairingStore,
+        startsWithCode: Bool = false,
+        onBack: (() -> Void)? = nil,
+        onFinish: @escaping () -> Void
+    ) {
         self.pairing = pairing
+        self.startsWithCode = startsWithCode
+        self.onBack = onBack
         self.onFinish = onFinish
         _joinStep = State(initialValue: startsWithCode ? JoinStep.enterCode : nil)
     }
@@ -39,22 +50,20 @@ struct PairingView: View {
                     userName: pairing.userName,
                     partnerName: pairing.partnerName,
                     code: $code,
-                    onClose: { withAnimation { joinStep = nil } },
-                    onSubmit: submitCode,
-                    onDismiss: onFinish
+                    closeSymbol: backSymbol,
+                    onClose: closeCodeEntry,
+                    onSubmit: submitCode
                 )
             case .accept:
                 AcceptInviteView(
                     inviterName: pairing.partnerName,
                     inviteeName: pairing.userName,
-                    onAccept: join,
-                    onDismiss: onFinish
+                    onAccept: join
                 )
             case .failed(let error):
                 InviteErrorView(
                     error: error,
-                    onRetry: { retry(after: error) },
-                    onDismiss: onFinish
+                    onRetry: { retry(after: error) }
                 )
             case nil:
                 invitePages
@@ -73,16 +82,18 @@ struct PairingView: View {
             InvitePartnerView(
                 inviteCode: pairing.inviteCode,
                 inviteLink: pairing.inviteLink,
-                onClose: onFinish,
+                closeSymbol: backSymbol,
+                isReady: pairing.isInviteReady,
+                onClose: onBack ?? onFinish,
                 onShare: shareInvite,
+                onSent: pairing.inviteSent,
                 onEnterCode: { withAnimation { joinStep = .enterCode } }
             )
         case .waiting:
             WaitingPartnerView(
                 userName: pairing.userName,
                 partnerName: pairing.partnerName,
-                onClose: onFinish,
-                onResend: shareInvite
+                onDone: onFinish
             )
         case .joining:
             PairingProgressView(
@@ -98,9 +109,32 @@ struct PairingView: View {
         }
     }
 
+    private var backSymbol: String {
+        onBack == nil ? "xmark" : "chevron.left"
+    }
+
+    // Masuk langsung lewat "I have an invite code" di register: kembali ke langkah itu.
+    // Selain itu kembali ke halaman undangan.
+    private func closeCodeEntry() {
+        if startsWithCode, let onBack {
+            onBack()
+        } else {
+            withAnimation { joinStep = nil }
+        }
+    }
+
     // Dari kode yang diketik: langsung gabung (B1 -> B3)
+    // Kode yang diketik dicek dulu, lalu tampil layar "X invited you" sama kayak dari link
     private func submitCode() {
-        join()
+        guard !isChecking else { return }
+        isChecking = true
+        Task {
+            let error = await pairing.lookUp(code: code)
+            withAnimation {
+                joinStep = error.map { .failed($0) } ?? .accept
+            }
+            isChecking = false
+        }
     }
 
     // Gabung ke undangan partner. Kalau gagal, tampilkan layar error (B5/B6)
@@ -146,8 +180,8 @@ struct PairingView: View {
         }
     }
 
-    private func shareInvite() {
-        ShareSheet.presentInvite(for: pairing)
+    private func shareInvite(onComplete: @escaping (Bool) -> Void) {
+        ShareSheet.presentInvite(for: pairing, markAsSent: false, onComplete: onComplete)
     }
 }
 

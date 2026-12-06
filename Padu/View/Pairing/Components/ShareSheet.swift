@@ -12,7 +12,12 @@ import SwiftUI
 @MainActor
 enum ShareSheet {
     // Dipakai layar pairing dan hero Home
-    static func presentInvite(for pairing: PairingStore) {
+    // markAsSent false: layar pairing cuma mau tahu sharenya selesai, pindah ke waiting lewat tombol "I sent my invite"
+    static func presentInvite(
+        for pairing: PairingStore,
+        markAsSent: Bool = true,
+        onComplete: ((Bool) -> Void)? = nil
+    ) {
         // Kode undangan masih dibuat di server
         guard pairing.isInviteReady, let item = InviteShareItem(code: pairing.inviteCode) else { return }
 
@@ -23,9 +28,10 @@ enum ShareSheet {
         ]
         present(items: [item], excluding: hidden) { completed in
             // Pindah ke waiting cuma kalau benar-benar terkirim
-            if completed {
+            if completed, markAsSent {
                 pairing.inviteSent()
             }
+            onComplete?(completed)
         }
     }
 

@@ -10,6 +10,8 @@ import SwiftUI
 // Kerangka yang sama di semua layar pairing: tombol X, konten, lalu tombol di bawah
 struct PairingScaffold<Content: View, Actions: View>: View {
     var onClose: (() -> Void)?
+    /// "xmark" untuk menutup, "chevron.left" kalau tombolnya kembali ke langkah sebelumnya
+    var closeSymbol = "xmark"
     @ViewBuilder var content: Content
     @ViewBuilder var actions: Actions
 
@@ -18,7 +20,7 @@ struct PairingScaffold<Content: View, Actions: View>: View {
             HStack {
                 if let onClose {
                     Button(action: onClose) {
-                        Image(systemName: "xmark")
+                        Image(systemName: closeSymbol)
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(Color(ColorResource.textPrimary))
                             .frame(width: 44, height: 44)
@@ -26,7 +28,7 @@ struct PairingScaffold<Content: View, Actions: View>: View {
                             .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Close")
+                    .accessibilityLabel(closeSymbol == "xmark" ? "Close" : "Back")
                 }
                 Spacer()
             }

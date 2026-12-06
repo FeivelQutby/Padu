@@ -11,9 +11,9 @@ struct EnterCodeView: View {
     let userName: String
     let partnerName: String
     @Binding var code: String
+    var closeSymbol = "chevron.left"
     var onClose: () -> Void
     var onSubmit: () -> Void
-    var onDismiss: () -> Void
 
     private let codeLength = 6
 
@@ -22,7 +22,7 @@ struct EnterCodeView: View {
     }
 
     var body: some View {
-        PairingScaffold(onClose: onClose) {
+        PairingScaffold(onClose: onClose, closeSymbol: closeSymbol) {
             PairingDotCard(userName: userName, partnerName: partnerName)
 
             PairingTitle(
@@ -37,7 +37,6 @@ struct EnterCodeView: View {
             PairingButton(title: "Join", action: onSubmit)
                 .disabled(!isComplete)
                 .opacity(isComplete ? 1 : 0.45)
-            PairingButton(title: "Not now", kind: .secondary, action: onDismiss)
         }
         .onChange(of: code) {
             // Cuma huruf dan angka, huruf besar, maksimal 6
@@ -85,6 +84,6 @@ struct EnterCodeView: View {
 #Preview {
     @Previewable @State var code = "K7M2QX"
 
-    EnterCodeView(userName: "Dimas", partnerName: "Sari", code: $code, onClose: {}, onSubmit: {}, onDismiss: {})
+    EnterCodeView(userName: "Dimas", partnerName: "Sari", code: $code, onClose: {}, onSubmit: {})
         .background(Color(.backgroundScreen))
 }
