@@ -84,14 +84,19 @@ final class FirestoreTransactionService: TransactionService {
             .whereField("memberIds", arrayContains: userId)
             .getDocuments()
 
-        let batch = Firestore.firestore().batch()
-        for document in snapshot.documents where document.data()["authorId"] as? String == userId {
-            batch.deleteDocument(document.reference)
-            if let photos = photos() {
-                batch.deleteDocument(photos.document(document.documentID))
+        let mine = snapshot.documents.filter { $0.data()["authorId"] as? String == userId }
+
+        // Satu batch Firestore maksimal 500 operasi, dan tiap catatan butuh dua (catatan + foto)
+        for chunk in stride(from: 0, to: mine.count, by: 200).map({ mine[$0..<min($0 + 200, mine.count)] }) {
+            let batch = Firestore.firestore().batch()
+            for document in chunk {
+                batch.deleteDocument(document.reference)
+                if let photos = photos() {
+                    batch.deleteDocument(photos.document(document.documentID))
+                }
             }
+            try await batch.commit()
         }
-        try await batch.commit()
     }
 
     // MARK: - Receipt photos

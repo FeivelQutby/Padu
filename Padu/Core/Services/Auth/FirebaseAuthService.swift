@@ -45,24 +45,6 @@ final class FirebaseAuthService: AuthService {
         UserDefaults.standard.set(true, forKey: migratedKey)
     }
 
-    func signIn(email: String, password: String) async throws -> AppUser {
-        do {
-            let result = try await auth().signIn(withEmail: email, password: password)
-            return AppUser(firebaseUser: result.user)
-        } catch {
-            throw AuthError(firebaseError: error)
-        }
-    }
-
-    func signUp(email: String, password: String) async throws -> AppUser {
-        do {
-            let result = try await auth().createUser(withEmail: email, password: password)
-            return AppUser(firebaseUser: result.user)
-        } catch {
-            throw AuthError(firebaseError: error)
-        }
-    }
-
     func signInWithApple(idToken: String, rawNonce: String, fullName: PersonNameComponents?) async throws -> AppUser {
         let credential = OAuthProvider.appleCredential(
             withIDToken: idToken,
@@ -93,7 +75,7 @@ final class FirebaseAuthService: AuthService {
         return .other
     }
 
-    func deleteAccount(confirmedWith confirmation: AccountConfirmation) async throws {
+    func reauthenticate(confirmedWith confirmation: AccountConfirmation) async throws {
         guard let user = try auth().currentUser else { throw AuthError.notSignedIn }
         do {
             switch confirmation {
@@ -104,10 +86,6 @@ final class FirebaseAuthService: AuthService {
                     fullName: apple.fullName
                 )
                 try await user.reauthenticate(with: credential)
-                // App Store rule: deleting an account must also revoke Sign in with Apple
-                if let code = apple.authorizationCode {
-                    try await auth().revokeToken(withAuthorizationCode: code)
-                }
             case .google(let google):
                 let credential = GoogleAuthProvider.credential(
                     withIDToken: google.idToken,
@@ -116,6 +94,18 @@ final class FirebaseAuthService: AuthService {
                 try await user.reauthenticate(with: credential)
             case .none:
                 break
+            }
+        } catch {
+            throw AuthError(firebaseError: error)
+        }
+    }
+
+    func deleteAccount(confirmedWith confirmation: AccountConfirmation) async throws {
+        guard let user = try auth().currentUser else { throw AuthError.notSignedIn }
+        do {
+            // App Store rule: deleting an account must also revoke Sign in with Apple
+            if case .apple(let apple) = confirmation, let code = apple.authorizationCode {
+                try await auth().revokeToken(withAuthorizationCode: code)
             }
             try await user.delete()
         } catch {
@@ -161,16 +151,6 @@ private extension AuthError {
         }
 
         switch code {
-        case .invalidEmail:
-            self = .invalidEmail
-        case .emailAlreadyInUse:
-            self = .emailAlreadyInUse
-        case .weakPassword:
-            self = .weakPassword
-        // Newer Firebase projects return invalidCredential for both a wrong
-        // password and an unknown email, so attackers cannot tell which emails exist.
-        case .wrongPassword, .userNotFound, .invalidCredential:
-            self = .invalidCredentials
         case .accountExistsWithDifferentCredential, .credentialAlreadyInUse:
             self = .accountExistsWithDifferentProvider
         case .requiresRecentLogin:

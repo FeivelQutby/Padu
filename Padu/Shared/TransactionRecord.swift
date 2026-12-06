@@ -29,26 +29,12 @@ struct TransactionRecord: Identifiable, Codable {
     // Akun yang mencatat. nil untuk catatan yang belum pernah dikirim ke server
     var authorId: String?
 
-    // Kapan dicatat, contoh: 28 Nov, 10:22
-    var recordedAt: String {
-        createdAt.formatted(.dateTime.day().month(.abbreviated)
-            .hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(Self.dateLocale))
-    }
-
     var isIncome: Bool {
         amount > 0
     }
 
     var amountText: String {
         (isIncome ? "+" : "-") + Self.rupiah(abs(amount))
-    }
-
-    var shortDate: String {
-        let time = date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)
-            .locale(Self.dateLocale))
-        if Calendar.current.isDateInToday(date) { return "Today, \(time)" }
-        let day = date.formatted(.dateTime.month(.abbreviated).day().locale(Self.dateLocale))
-        return "\(day), \(time)"
     }
 
     // Di baris list: jamnya kalau hari ini, selain itu tanggalnya (jam lengkap ada di halaman detail)

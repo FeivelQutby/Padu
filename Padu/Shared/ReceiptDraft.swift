@@ -36,11 +36,6 @@ final class ReceiptDraft {
             } catch {
                 ocrLog.error("OCR gagal: \(error.localizedDescription, privacy: .public)")
             }
-
-            // Eksperimen sementara, cuma jalan di build Debug. Hapus bareng filenya
-            #if DEBUG
-            await ReceiptDocumentExperiment.run(on: photo)
-            #endif
         }
 
         // Sheet sudah ditutup selama OCR berjalan

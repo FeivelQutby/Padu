@@ -5,10 +5,6 @@ import Foundation
 /// Every service (Firebase today, your own backend later) translates its own
 /// errors into these cases, so the UI never depends on a specific provider.
 enum AuthError: Error, Equatable {
-    case invalidEmail
-    case emailAlreadyInUse
-    case weakPassword
-    case invalidCredentials
     case accountExistsWithDifferentProvider
     case notSignedIn
     case requiresRecentLogin
@@ -23,14 +19,6 @@ enum AuthError: Error, Equatable {
 extension AuthError: LocalizedError {
     var errorDescription: String? {
         switch self {
-        case .invalidEmail:
-            "Please enter a valid email address."
-        case .emailAlreadyInUse:
-            "This email is already registered. Try signing in instead."
-        case .weakPassword:
-            "Password is too weak. Use at least \(AuthValidator.minimumPasswordLength) characters."
-        case .invalidCredentials:
-            "Incorrect email or password."
         case .accountExistsWithDifferentProvider:
             "This email is already linked to another sign-in method. Please use that method."
         case .notSignedIn:

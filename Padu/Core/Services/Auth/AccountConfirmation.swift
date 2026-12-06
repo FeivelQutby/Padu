@@ -11,6 +11,6 @@ enum SignInProvider: Sendable {
 enum AccountConfirmation: Sendable {
     case apple(AppleCredential)
     case google(GoogleCredential)
-    /// Email and password accounts: nothing extra to confirm.
+    /// Provider tidak dikenal: nggak ada yang perlu dikonfirmasi.
     case none
 }

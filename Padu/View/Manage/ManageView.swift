@@ -231,7 +231,7 @@ struct ManageView: View {
     private func deleteAccount() {
         Task {
             await run {
-                // 1. Konfirmasi dulu lewat Apple/Google. Kalau batal, belum ada yang terhapus
+                // 1. Konfirmasi dulu lewat Apple/Google dan cek loginnya ke server. Kalau batal atau gagal, belum ada yang terhapus
                 let confirmation = try await session.confirmIdentityForDeletion()
                 // 2. Catatan, data pairing, dan profil dihapus, karena setelah akun hilang sudah nggak bisa
                 try await transactions.deleteMyRecords()

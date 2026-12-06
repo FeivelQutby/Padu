@@ -40,10 +40,6 @@ final class TransactionStore {
         #endif
     }
 
-    var currentUserId: String? {
-        userId
-    }
-
     /// Catatan buatan user sendiri boleh diubah, catatan partner cuma bisa dilihat (desain 07)
     func isMine(_ record: TransactionRecord) -> Bool {
         record.authorId == nil || record.authorId == userId

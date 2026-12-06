@@ -13,12 +13,6 @@ protocol AuthService: AnyObject {
     /// Returns the user who is already signed in on this device, if any.
     func currentUser() async -> AppUser?
 
-    /// Signs in with email and password. Throws `AuthError` on failure.
-    func signIn(email: String, password: String) async throws -> AppUser
-
-    /// Creates a new account and signs the user in. Throws `AuthError` on failure.
-    func signUp(email: String, password: String) async throws -> AppUser
-
     /// Signs in with the identity token returned by Sign in with Apple.
     /// Creates the account on first use.
     func signInWithApple(idToken: String, rawNonce: String, fullName: PersonNameComponents?) async throws -> AppUser
@@ -33,11 +27,16 @@ protocol AuthService: AnyObject {
     /// How the current user signed in. nil when nobody is signed in.
     func currentProvider() async -> SignInProvider?
 
+    /// Proves the owner is deleting the account, using a fresh Apple or Google sign-in.
+    /// Call this BEFORE deleting any data: it is the step that can fail on a wrong account
+    /// or an expired session, and nothing has been lost yet.
+    func reauthenticate(confirmedWith confirmation: AccountConfirmation) async throws
+
     /// Permanently deletes the current account. Required by App Store Review
     /// for any app that lets people create an account.
     ///
-    /// `confirmation` is a fresh Apple or Google sign-in, so deletion never fails with
-    /// "requires recent login". For Apple it is also used to revoke the Apple token,
-    /// which App Store Review requires for Sign in with Apple.
+    /// Call `reauthenticate` first, so this never fails with "requires recent login".
+    /// For Apple it also revokes the Apple token, which App Store Review requires
+    /// for Sign in with Apple.
     func deleteAccount(confirmedWith confirmation: AccountConfirmation) async throws
 }

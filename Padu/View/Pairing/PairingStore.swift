@@ -182,10 +182,10 @@ final class PairingStore {
 
     // MARK: - Mulai dan berhenti
 
-    /// Dipanggil setiap user login atau logout (lihat RootView)
     // Foto akun Google milik user sendiri (nil untuk Apple). Foto partner belum disimpan di server.
     private(set) var userPhotoURL: URL?
 
+    /// Dipanggil setiap user login atau logout (lihat RootView)
     func start(user: AppUser?) async {
         // Link undangan yang dibuka sebelum login jangan sampai hilang
         let pendingLink = userId == nil ? linkCode : nil
@@ -293,6 +293,11 @@ final class PairingStore {
 
     // Dipakai waktu akun dihapus
     func reset() {
+        if let userId {
+            for key in ["frequentExpenses.\(userId)", "acknowledgedPairId.\(userId)", "lastSeenPartnerRecord.\(userId)"] {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
+        }
         stopListening()
         clearData()
         userId = nil
