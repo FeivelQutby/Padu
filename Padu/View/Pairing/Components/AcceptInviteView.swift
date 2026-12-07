@@ -12,7 +12,6 @@ struct AcceptInviteView: View {
     let inviterName: String
     let inviteeName: String
     var onAccept: () -> Void
-    var onDismiss: () -> Void
 
     private let sharedItems: [(icon: String, title: String)] = [
         ("wallet.bifold", "Expenses you record"),
@@ -21,7 +20,7 @@ struct AcceptInviteView: View {
     ]
 
     var body: some View {
-        PairingScaffold(onClose: onDismiss) {
+        PairingScaffold {
             PairingDotCard(userName: inviterName, partnerName: inviteeName)
 
             PairingTitle(
@@ -33,7 +32,7 @@ struct AcceptInviteView: View {
             VStack(spacing: 0) {
                 ForEach(sharedItems, id: \.title) { item in
                     Rectangle()
-                        .fill(Color(.field))
+                        .fill(Color(.backgroundField))
                         .frame(height: 1)
                     row(icon: item.icon, title: item.title)
                 }
@@ -41,7 +40,6 @@ struct AcceptInviteView: View {
             .padding(.top, 16)
         } actions: {
             PairingButton(title: "Accept and join", action: onAccept)
-            PairingButton(title: "Not now", kind: .secondary, action: onDismiss)
         }
     }
 
@@ -49,14 +47,14 @@ struct AcceptInviteView: View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .frame(width: 40, height: 40)
-                .background(Color(.field), in: .circle)
+                .background(Color(.backgroundField), in: .circle)
                 .accessibilityHidden(true)
 
             Text(title)
                 .font(.plusJakarta(15, .bold))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
 
             Spacer(minLength: 0)
         }
@@ -65,6 +63,6 @@ struct AcceptInviteView: View {
 }
 
 #Preview {
-    AcceptInviteView(inviterName: "Dimas", inviteeName: "Sari", onAccept: {}, onDismiss: {})
-        .background(Color(.background))
+    AcceptInviteView(inviterName: "Dimas", inviteeName: "Sari", onAccept: {})
+        .background(Color(.backgroundScreen))
 }

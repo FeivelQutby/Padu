@@ -52,19 +52,19 @@ struct ReceiptDetailsView: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
         .navigationTitle("Receipt Details")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Receipt Details")
                     .font(.plusJakarta(17, .bold))
-                    .foregroundStyle(Color(ColorResource.label))
+                    .foregroundStyle(Color(ColorResource.textPrimary))
             }
         }
         .toolbar(.hidden, for: .tabBar)
-        .tint(Color(.brand))
-        .task { await draft.read() }
+        .tint(Color(.brandPrimary))
+        .task { await draft.read(from: image) }
     }
 
     private func save() {

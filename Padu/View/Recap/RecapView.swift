@@ -48,13 +48,14 @@ struct RecapView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    Text("Monthly Recap")
-                        .font(.plusJakarta(17, .bold))
-                        .foregroundStyle(Color(ColorResource.label))
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 12)
+                    header
 
-                    MonthStrip(months: months, currentMonth: currentMonth, selection: $selectedMonth)
+                    VStack(spacing: 12) {
+                        Divider()
+                        MonthStrip(months: months, currentMonth: currentMonth, selection: $selectedMonth,
+                                   husbandShare: husbandShare(in:))
+                        Divider()
+                    }
 
                     if recap.isEmpty {
                         RecapEmptyView()
@@ -66,7 +67,7 @@ struct RecapView: View {
                 .padding(.bottom, 24)
             }
             .scrollIndicators(.hidden)
-            .background(Color(.background))
+            .background(Color(.backgroundScreen))
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: ExpenseListRoute.self) { route in
                 ExpenseListView(route: route, transactions: transactions)
@@ -81,10 +82,32 @@ struct RecapView: View {
         }
     }
 
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Monthly Recap")
+                .font(.plusJakarta(32))
+                .foregroundStyle(Color(ColorResource.textPrimary))
+                .accessibilityAddTraits(.isHeader)
+
+            Text("How your month went, together.")
+                .font(.plusJakarta(13))
+                .foregroundStyle(Color(.textSecondary))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+    }
+
+    private func husbandShare(in month: Date) -> Double? {
+        let recap = MonthlyRecap(records: transactions.records, month: month, combinedIncome: 0)
+        guard recap.total > 0 else { return nil }
+        let husband = recap.payers.first { $0.role == .husband }?.amount ?? 0
+        return Double(husband) / Double(recap.total)
+    }
+
     private var content: some View {
         VStack(spacing: 24) {
             RecapExpensesCard(recap: recap)
-            RecapIncomeCard(pairing: pairing)
             CategorySpendCard(recap: recap)
             WhoPaidCard(recap: recap, pairing: pairing)
             TopPayeesCard(recap: recap)
@@ -92,10 +115,10 @@ struct RecapView: View {
             NavigationLink(value: ExpenseListRoute.month(recap.month)) {
                 Text(recap.expenses.count == 1 ? "See 1 expense" : "See all \(recap.expenses.count) expenses")
                     .font(.plusJakarta(17, .bold))
-                    .foregroundStyle(Color(.onBrand))
+                    .foregroundStyle(Color(.textOnBrand))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 15)
-                    .background(Color(.brand), in: .rect(cornerRadius: 27))
+                    .background(Color(.brandPrimary), in: .rect(cornerRadius: 27))
             }
             .buttonStyle(.plain)
         }
@@ -109,19 +132,19 @@ struct RecapEmptyView: View {
         VStack(spacing: 0) {
             Text("0")
                 .font(.plusJakarta(22, .bold))
-                .foregroundStyle(Color(.brand))
+                .foregroundStyle(Color(.brandPrimary))
                 .frame(width: 72, height: 72)
-                .background(Color(.accentSoft), in: .circle)
+                .background(Color(.brandAccentSoft), in: .circle)
                 .accessibilityHidden(true)
 
             Text("No recap yet")
                 .font(.plusJakarta(20, .bold))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .padding(.top, 20)
 
             Text("Your recap appears after you and your partner record expenses this month.")
                 .font(.plusJakarta(15))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
                 .multilineTextAlignment(.center)
                 .padding(.top, 8)
                 .padding(.horizontal, 48)

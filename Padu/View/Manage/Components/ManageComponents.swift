@@ -13,7 +13,7 @@ extension View {
         self
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(18)
-            .background(Color(.surface), in: .rect(cornerRadius: 30))
+            .background(Color(.backgroundSurface), in: .rect(cornerRadius: 30))
     }
 }
 
@@ -23,7 +23,7 @@ struct ManageCardTitle: View {
     var body: some View {
         Text(title)
             .font(.plusJakarta(16, .bold))
-            .foregroundStyle(Color(ColorResource.label))
+            .foregroundStyle(Color(ColorResource.textPrimary))
             .accessibilityAddTraits(.isHeader)
     }
 }
@@ -32,8 +32,8 @@ struct ManageCardTitle: View {
 struct ManageIcon: View {
     let name: String
     var size: CGFloat = 40
-    var tint = Color(ColorResource.label)
-    var background = Color(.essential)
+    var tint = Color(ColorResource.textPrimary)
+    var background = Color(.categoryEssential)
 
     var body: some View {
         Image(systemName: name)

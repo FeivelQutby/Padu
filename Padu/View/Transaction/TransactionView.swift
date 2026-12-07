@@ -102,7 +102,10 @@ struct TransactionView: View {
                         totalSpent: TransactionRecord.rupiah(transactions.spentThisMonth),
                         trend: trendText,
                         userName: pairing.userName,
-                        userRole: pairing.userRole
+                        userRole: pairing.userRole,
+                        userPhotoURL: pairing.userPhotoURL,
+                        isEmpty: transactions.records.isEmpty,
+                        banks: pairing.cardBanks
                     )
                 } else {
                     WaitingHeader(
@@ -131,7 +134,7 @@ struct TransactionView: View {
         }
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
     }
 
     // Pilih screenshot bukti bayar dari Photos. Kamera scanner (frame "Scanner" di Figma)
@@ -144,10 +147,10 @@ struct TransactionView: View {
                 Text("Scan Receipt")
                     .font(.plusJakarta(17, .bold))
             }
-            .foregroundStyle(Color(.onBrand))
+            .foregroundStyle(Color(.textOnBrand))
             .frame(maxWidth: .infinity)
             .frame(height: 54)
-            .background(Color(.brand), in: .capsule)
+            .background(Color(.brandPrimary), in: .capsule)
         }
         .buttonStyle(.plain)
         #if DEBUG
@@ -170,7 +173,7 @@ struct TransactionView: View {
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
             .font(.plusJakarta(22, .bold))
-            .foregroundStyle(Color(ColorResource.label))
+            .foregroundStyle(Color(ColorResource.textPrimary))
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -183,12 +186,16 @@ struct TransactionView: View {
 
                 NavigationLink("View All", value: ExpenseListRoute.all)
                 .font(.plusJakarta(16))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
                 .buttonStyle(.plain)
             }
 
             if transactions.records.isEmpty {
-                EmptyExpensesCard(partnerName: pairing.partnerName, isPaired: true)
+                FirstReceiptGuideCard(partnerName: pairing.partnerName) {
+                    // Contoh struk belum ada, sementara buka form catat pengeluaran
+                    pickedImage = nil
+                    isScanning = true
+                }
             }
 
             // Lima terbaru, sisanya lewat "View All"

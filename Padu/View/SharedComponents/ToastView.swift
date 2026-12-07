@@ -50,12 +50,12 @@ struct ToastView: View {
                 .buttonStyle(.plain)
             }
         }
-        .foregroundStyle(Color(.onBrand))
+        .foregroundStyle(Color(.textOnBrand))
         .lineLimit(1)
         .minimumScaleFactor(0.75)
         .padding(.horizontal, 20)
         .frame(height: 46)
-        .background(Color(ColorResource.label), in: .capsule)
+        .background(Color(ColorResource.textPrimary), in: .capsule)
         .padding(.horizontal, 16)
     }
 }

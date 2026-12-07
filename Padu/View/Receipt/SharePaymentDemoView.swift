@@ -21,24 +21,24 @@ struct SharePaymentDemoView: View {
             VStack(spacing: 14) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 52))
-                    .foregroundStyle(Color(.onBrand), Color(.brand))
+                    .foregroundStyle(Color(.textOnBrand), Color(.brandPrimary))
                 Text("Payment successful")
                     .font(.plusJakarta(18, .bold))
                 Text("Rp85.000")
                     .font(.plusJakarta(32))
                 Text("Warung Contoh · Nov 28, 2026, 12:15")
                     .font(.plusJakarta(13))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
             }
-            .foregroundStyle(Color(ColorResource.label))
+            .foregroundStyle(Color(ColorResource.textPrimary))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 24)
-            .background(Color(.surface), in: .rect(cornerRadius: 28))
+            .background(Color(.backgroundSurface), in: .rect(cornerRadius: 28))
             .padding(16)
 
             Spacer()
         }
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
         .task { isSharing = true }
         .sheet(isPresented: $isSharing, onDismiss: { dismiss() }) {
             AddPaymentSheet(context: pairing.paymentContext(isSignedIn: true), onSave: onSave)

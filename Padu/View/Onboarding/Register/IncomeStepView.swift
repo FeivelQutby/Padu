@@ -18,24 +18,24 @@ struct IncomeStepView: View {
     var body: some View {
         VStack(spacing: 24) {
             RegisterHeader(
-                title: Text("What do you \(Text("earn").foregroundStyle(Color(.brand))) each\nmonth?"),
+                title: Text("What do you \(Text("earn").foregroundStyle(Color(.brandPrimary))) each\nmonth?"),
                 subtitle: "You and your partner see each other's income, so planning is honest."
             )
 
             VStack(alignment: .leading, spacing: 12) {
                 Text("Monthly income")
                     .font(.plusJakarta(13, .semibold))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
 
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("Rp")
                         .font(.plusJakarta(24, .bold))
-                        .foregroundStyle(Color(.labelSecondary))
+                        .foregroundStyle(Color(.textSecondary))
 
                     TextField("0", text: $incomeText)
                         .font(.plusJakarta(44, .heavy))
-                        .foregroundStyle(Color(ColorResource.label))
-                        .tint(Color(ColorResource.label))
+                        .foregroundStyle(Color(ColorResource.textPrimary))
+                        .tint(Color(ColorResource.textPrimary))
                         .keyboardType(.numberPad)
                         .focused($isIncomeFocused)
                         .minimumScaleFactor(0.5)
@@ -50,18 +50,7 @@ struct IncomeStepView: View {
             }
             .registerCard()
 
-            HStack(spacing: 12) {
-                Image(systemName: "lock")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color(ColorResource.label))
-                    .frame(width: 32, height: 32)
-                    .background(Color(.accentSoft), in: .circle)
-
-                Text("Only you and your partner can see this. Change it anytime in Manage.")
-                    .font(.plusJakarta(12))
-                    .foregroundStyle(Color(.labelSecondary))
-            }
-            .registerCard()
+            RegisterNote(text: "Only you and your partner can see this. Change it anytime in Manage.")
         }
         .contentShape(.rect)
         .onTapGesture { isIncomeFocused = false }
@@ -84,10 +73,10 @@ struct IncomeStepView: View {
         } label: {
             Text("+ \(millions) jt")
                 .font(.plusJakarta(13, .bold))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .padding(.horizontal, 14)
                 .frame(height: 32)
-                .background(Color(.surface), in: .capsule)
+                .background(Color(.backgroundSurface), in: .capsule)
         }
         .buttonStyle(.plain)
     }

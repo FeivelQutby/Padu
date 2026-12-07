@@ -12,16 +12,32 @@ struct PartnerAvatar: View {
     let name: String
     let role: PartnerRole
     let size: CGFloat
+    /// Foto akun; kalau nil atau gagal dimuat, tampil inisial
+    var photoURL: URL? = nil
 
     var body: some View {
-        Text(name.prefix(1))
-            .font(.plusJakarta(size * 0.4, .bold))
-            .foregroundStyle(role.color)
+        initial
             .frame(width: size, height: size)
             .background(role.softColor, in: .circle)
             .overlay {
-                Circle().strokeBorder(Color(.surface), lineWidth: 2)
+                if let photoURL {
+                    AsyncImage(url: photoURL) { phase in
+                        if let image = phase.image {
+                            image.resizable().scaledToFill()
+                        }
+                    }
+                    .clipShape(.circle)
+                }
+            }
+            .overlay {
+                Circle().strokeBorder(Color(.backgroundSurface), lineWidth: 1)
             }
             .accessibilityLabel(name)
+    }
+
+    private var initial: some View {
+        Text(name.prefix(1))
+            .font(.plusJakarta(size * 0.4, .bold))
+            .foregroundStyle(role.color)
     }
 }

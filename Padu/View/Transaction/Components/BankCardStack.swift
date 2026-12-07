@@ -8,21 +8,17 @@
 import SwiftUI
 
 struct BankCardStack: View {
-    private struct Layer: Identifiable {
-        let image: String
-        let inset: CGFloat
-        // Jarak dari atas tumpukan
-        let top: CGFloat
+    // Urut dari yang dipilih duluan; yang pertama tampil paling depan.
+    // Maksimal empat supaya tumpukannya nggak kepenuhan
+    var banks: [Bank]
 
-        var id: String { image }
+    private let maxCards = 4
+    // Jarak dari atas tumpukan sampai kartu paling depan
+    private let frontTop: CGFloat = 55
+
+    private var shown: [Bank] {
+        Array(banks.prefix(maxCards))
     }
-
-    // Urut dari paling belakang ke paling depan
-    private let layers = [
-        Layer(image: "CIMBcard", inset: 64, top: 0),
-        Layer(image: "mandiricard", inset: 49, top: 25),
-        Layer(image: "blucard", inset: 32, top: 55)
-    ]
 
     var body: some View {
         // Bagian bawah kartu sengaja lewat dari frame, nanti dipotong sama hero
@@ -30,10 +26,11 @@ struct BankCardStack: View {
             .frame(height: 155)
             .overlay(alignment: .top) {
                 ZStack(alignment: .top) {
-                    ForEach(layers) { layer in
-                        card(layer.image)
-                            .padding(.horizontal, layer.inset)
-                            .offset(y: layer.top)
+                    // Dari paling belakang ke paling depan
+                    ForEach(Array(shown.enumerated().reversed()), id: \.element) { index, bank in
+                        card(bank.cardName)
+                            .padding(.horizontal, 32 + 16 * CGFloat(index))
+                            .offset(y: max(0, frontTop - 18 * CGFloat(index)))
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -52,6 +49,6 @@ struct BankCardStack: View {
 }
 
 #Preview {
-    BankCardStack()
-        .background(Color(.accentSoft))
+    BankCardStack(banks: [.bca, .mandiri, .ovo])
+        .background(Color(.brandAccentSoft))
 }

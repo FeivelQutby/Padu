@@ -9,7 +9,12 @@ import SwiftUI
 
 // Ruang bersama antara app Padu dan Share Extension
 enum AppGroup {
-    static let id = "group.com.padu.dua"
+    // Dari Info.plist (key PaduAppGroup), supaya ikut Bundle ID yang dipakai build ini
+    static let id: String = {
+        let value = Bundle.main.object(forInfoDictionaryKey: "PaduAppGroup") as? String
+        guard let value, value.hasPrefix("group."), !value.contains("$(") else { return "group.com.padu.dua" }
+        return value
+    }()
 
     static var container: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: id)

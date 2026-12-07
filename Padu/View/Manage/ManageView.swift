@@ -17,7 +17,6 @@ struct ManageView: View {
         case name, income
     }
 
-    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
     @Environment(\.openURL) private var openURL
     @State private var editing: TextEdit?
     @State private var draft = ""
@@ -52,7 +51,12 @@ struct ManageView: View {
             .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
+        .onChange(of: draft) { _, value in
+            if editing == .name, value.count > ProfileDraft.maxNameLength {
+                draft = String(value.prefix(ProfileDraft.maxNameLength))
+            }
+        }
         .alert(editing == .income ? "Your monthly income" : "Your name", isPresented: isEditing) {
             TextField(editing == .income ? "Income" : "Name", text: $draft)
                 .keyboardType(editing == .income ? .numberPad : .default)
@@ -65,11 +69,11 @@ struct ManageView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Manage")
                 .font(.plusJakarta(36))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .accessibilityAddTraits(.isHeader)
             Text("Your profile, income and shared settings")
                 .font(.plusJakarta(13))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 8)
@@ -101,14 +105,14 @@ struct ManageView: View {
             HStack(spacing: 10) {
                 Text(label)
                     .font(.plusJakarta(15))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
                 Spacer()
                 Text(value)
                     .font(.plusJakarta(15, .bold))
-                    .foregroundStyle(Color(ColorResource.label))
+                    .foregroundStyle(Color(ColorResource.textPrimary))
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Color(.labelSecondary))
+                    .foregroundStyle(Color(.textSecondary))
             }
             .frame(height: 52)
             .contentShape(.rect)
@@ -125,7 +129,7 @@ struct ManageView: View {
             // Belum ada desainnya, sementara di sini
             if pairing.isPaired {
                 accountRow("Unpair from \(pairing.partnerName)", icon: "person.2.slash",
-                           tint: Color(ColorResource.label), background: Color(.field)) {
+                           tint: Color(ColorResource.textPrimary), background: Color(.backgroundField)) {
                     isConfirmingUnpair = true
                 }
                 .confirmationDialog(
@@ -143,17 +147,17 @@ struct ManageView: View {
 
             // Wajib ada untuk App Store (catatan Figma: Manage needs Privacy policy)
             accountRow("Privacy Policy", icon: "hand.raised",
-                       tint: Color(ColorResource.label), background: Color(.field)) {
+                       tint: Color(ColorResource.textPrimary), background: Color(.backgroundField)) {
                 openURL(AppLinks.privacyPolicy)
             }
 
             accountRow("Sign Out", icon: "rectangle.portrait.and.arrow.right",
-                       tint: Color(ColorResource.label), background: Color(.field)) {
+                       tint: Color(ColorResource.textPrimary), background: Color(.backgroundField)) {
                 Task { await run { try await session.signOut() } }
             }
 
             accountRow("Delete Account", icon: "trash",
-                       tint: Color(.error), background: Color(.error).opacity(0.12)) {
+                       tint: Color(.statusError), background: Color(.statusError).opacity(0.12)) {
                 isConfirmingDelete = true
             }
             .confirmationDialog(
@@ -169,7 +173,7 @@ struct ManageView: View {
             if let errorMessage {
                 Text(errorMessage)
                     .font(.plusJakarta(13, .medium))
-                    .foregroundStyle(Color(.error))
+                    .foregroundStyle(Color(.statusError))
             }
         }
         .manageCard()
@@ -212,7 +216,8 @@ struct ManageView: View {
     private func saveDraft() {
         switch editing {
         case .name:
-            let name = draft.trimmingCharacters(in: .whitespaces)
+            let name = String(draft.prefix(ProfileDraft.maxNameLength))
+                .trimmingCharacters(in: .whitespaces)
             if !name.isEmpty { pairing.userName = name }
         case .income:
             if let income = Int(draft.filter(\.isNumber)), income > 0 {
@@ -226,7 +231,7 @@ struct ManageView: View {
     private func deleteAccount() {
         Task {
             await run {
-                // 1. Konfirmasi dulu lewat Apple/Google. Kalau batal, belum ada yang terhapus
+                // 1. Konfirmasi dulu lewat Apple/Google dan cek loginnya ke server. Kalau batal atau gagal, belum ada yang terhapus
                 let confirmation = try await session.confirmIdentityForDeletion()
                 // 2. Catatan, data pairing, dan profil dihapus, karena setelah akun hilang sudah nggak bisa
                 try await transactions.deleteMyRecords()
@@ -234,11 +239,10 @@ struct ManageView: View {
                 // 3. Hapus akunnya (untuk Apple sekalian mencabut izin Sign in with Apple)
                 try await session.deleteAccount(confirmedWith: confirmation)
             }
-            // Akun baru nanti harus lewat onboarding dan pairing lagi
+            // Bersihin sisa data akun yang dihapus
             if session.currentUser == nil {
                 pairing.reset()
                 PaymentStore.deleteAll()
-                hasSeenOnboarding = false
             }
         }
     }

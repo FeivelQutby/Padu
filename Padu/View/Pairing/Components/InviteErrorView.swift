@@ -74,15 +74,15 @@ enum InviteError: Equatable {
 
     var badgeColor: Color {
         switch self {
-        case .codeNotFound, .ownInvite, .connection, .unknown: Color(.accentSoft)
-        case .inviteFull, .alreadyPaired: Color(.error)
+        case .codeNotFound, .ownInvite, .connection, .unknown: Color(.brandAccentSoft)
+        case .inviteFull, .alreadyPaired: Color(.statusError)
         }
     }
 
     var badgeIconColor: Color {
         switch self {
-        case .codeNotFound, .ownInvite, .connection, .unknown: Color(.brand)
-        case .inviteFull, .alreadyPaired: Color(.onBrand)
+        case .codeNotFound, .ownInvite, .connection, .unknown: Color(.brandPrimary)
+        case .inviteFull, .alreadyPaired: Color(.textOnBrand)
         }
     }
 }
@@ -90,7 +90,6 @@ enum InviteError: Equatable {
 struct InviteErrorView: View {
     let error: InviteError
     var onRetry: () -> Void
-    var onDismiss: () -> Void
 
     var body: some View {
         PairingScaffold {
@@ -114,13 +113,12 @@ struct InviteErrorView: View {
             .padding(.top, 20)
         } actions: {
             PairingButton(title: error.retryTitle, action: onRetry)
-            PairingButton(title: "Not now", kind: .secondary, action: onDismiss)
         }
     }
 
     private var divider: some View {
         Rectangle()
-            .fill(Color(.field))
+            .fill(Color(.backgroundField))
             .frame(height: 1)
     }
 
@@ -128,14 +126,14 @@ struct InviteErrorView: View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .frame(width: 40, height: 40)
-                .background(Color(.field), in: .circle)
+                .background(Color(.backgroundField), in: .circle)
                 .accessibilityHidden(true)
 
             Text(text)
                 .font(.plusJakarta(15))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
 
             Spacer(minLength: 0)
         }
@@ -144,11 +142,11 @@ struct InviteErrorView: View {
 }
 
 #Preview("Code not found") {
-    InviteErrorView(error: .codeNotFound, onRetry: {}, onDismiss: {})
-        .background(Color(.background))
+    InviteErrorView(error: .codeNotFound, onRetry: {})
+        .background(Color(.backgroundScreen))
 }
 
 #Preview("Invite full") {
-    InviteErrorView(error: .inviteFull, onRetry: {}, onDismiss: {})
-        .background(Color(.background))
+    InviteErrorView(error: .inviteFull, onRetry: {})
+        .background(Color(.backgroundScreen))
 }

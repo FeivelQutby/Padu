@@ -7,14 +7,14 @@
 
 import SwiftUI
 
+// Undangan sudah dikirim. Nggak ada tombol back, satu-satunya jalan keluar adalah Done.
 struct WaitingPartnerView: View {
     let userName: String
     let partnerName: String
-    var onClose: () -> Void
-    var onResend: () -> Void
+    var onDone: () -> Void
 
     var body: some View {
-        PairingScaffold(onClose: onClose) {
+        PairingScaffold {
             PairingDotCard(userName: userName, partnerName: partnerName)
 
             PairingTitle(
@@ -23,13 +23,12 @@ struct WaitingPartnerView: View {
             )
             .padding(.top, 28)
         } actions: {
-            PairingButton(title: "Done", action: onClose)
-            PairingButton(title: "Resend invite", kind: .secondary, action: onResend)
+            PairingButton(title: "Done", action: onDone)
         }
     }
 }
 
 #Preview {
-    WaitingPartnerView(userName: "Dimas", partnerName: "Sari", onClose: {}, onResend: {})
-        .background(Color(.background))
+    WaitingPartnerView(userName: "Dimas", partnerName: "Sari", onDone: {})
+        .background(Color(.backgroundScreen))
 }

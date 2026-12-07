@@ -1,7 +1,7 @@
 {
   "images" : [
     {
-      "filename" : "bglight.jpg",
+      "filename" : "bg.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
@@ -12,7 +12,7 @@
           "value" : "light"
         }
       ],
-      "filename" : "bglight 1.jpg",
+      "filename" : "bg 1.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
@@ -23,7 +23,7 @@
           "value" : "dark"
         }
       ],
-      "filename" : "bgdark.png",
+      "filename" : "bgD.png",
       "idiom" : "universal",
       "scale" : "1x"
     },

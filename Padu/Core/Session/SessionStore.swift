@@ -52,14 +52,17 @@ final class SessionStore {
         state = .signedOut
     }
 
-    /// Langkah 1 hapus akun: minta user konfirmasi lewat Apple atau Google (muncul sheet login).
-    /// Dipanggil sebelum data apa pun dihapus, jadi kalau user batal, nggak ada yang hilang.
+    /// Langkah 1 hapus akun: user konfirmasi lewat Apple atau Google (muncul sheet login),
+    /// lalu loginnya dicek ke server. Dipanggil sebelum data apa pun dihapus, jadi kalau user
+    /// batal, salah akun, atau sesinya bermasalah, nggak ada yang hilang.
     func confirmIdentityForDeletion() async throws -> AccountConfirmation {
-        switch await authService.currentProvider() {
+        let confirmation: AccountConfirmation = switch await authService.currentProvider() {
         case .apple: .apple(try await appleSignIn.signIn())
         case .google: .google(try await googleSignIn.signIn())
         case .other, nil: .none
         }
+        try await authService.reauthenticate(confirmedWith: confirmation)
+        return confirmation
     }
 
     /// Langkah terakhir hapus akun

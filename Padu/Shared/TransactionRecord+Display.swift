@@ -1,0 +1,58 @@
+//
+//  TransactionRecord+Display.swift
+//  Padu
+//
+//  Created by Feivel Qutby on 07/12/26.
+//
+
+import SwiftUI
+
+// Teks tampilan dan data contoh. Ada di Shared karena Share Extension juga memakainya
+extension TransactionRecord {
+    var amountText: String {
+        (isIncome ? "+" : "-") + Self.rupiah(abs(amount))
+    }
+
+    // Di baris list: jamnya kalau hari ini, selain itu tanggalnya (jam lengkap ada di halaman detail)
+    var rowTime: String {
+        if Calendar.current.isDateInToday(date) {
+            return date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)
+                .locale(Self.dateLocale))
+        }
+        return date.formatted(.dateTime.month(.abbreviated).day().locale(Self.dateLocale))
+    }
+
+    var tag: String {
+        if isUploading { return "Uploading" }
+        if isWaitingToSync { return "Waiting to sync" }
+        return isIncome ? "Income" : category.rawValue
+    }
+
+    static let dateLocale = Locale(identifier: "en_GB")
+
+    static func rupiah(_ value: Int) -> String {
+        "Rp" + value.formatted(.number.locale(Locale(identifier: "id_ID")))
+    }
+
+    private static func day(_ month: Int, _ day: Int, _ hour: Int, _ minute: Int) -> Date {
+        Calendar.current.date(from: DateComponents(year: 2026, month: month, day: day,
+                                                   hour: hour, minute: minute)) ?? .now
+    }
+
+    private static func today(_ hour: Int, _ minute: Int) -> Date {
+        Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now
+    }
+
+    // Data contoh, cuma buat Preview
+    static let samples: [TransactionRecord] = [
+        TransactionRecord(title: "Warung Contoh", amount: -85_000, date: today(12, 15),
+                          person: "Dimas", role: .husband, note: "Lunch together",
+                          isWaitingToSync: true),
+        TransactionRecord(title: "Salary", amount: 6_000_000, date: today(8, 15),
+                          person: "Sari", role: .wife),
+        TransactionRecord(title: "Indomaret", amount: -142_500, date: day(11, 28, 10, 22),
+                          person: "Sari", role: .wife, note: "Weekly groceries", hasPhoto: false),
+        TransactionRecord(title: "Electricity", amount: -450_000, date: day(11, 27, 16, 5),
+                          person: "Dimas", role: .husband, hasPhoto: false)
+    ]
+}

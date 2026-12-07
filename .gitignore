@@ -11,3 +11,5 @@ build/
 .DS_Store
 
 project.local.yml
+# Config/*.mine.plist = punya masing-masing developer, nggak ikut git
+Config/*.mine.plist

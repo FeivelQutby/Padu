@@ -24,7 +24,9 @@ final class AppleSignInClient {
                 delegate.continuation = continuation
                 controller.performRequests()
             }
-        } catch let error as ASAuthorizationError where error.code == .canceled {
+        } catch let error as ASAuthorizationError where error.code == .canceled || error.code == .unknown {
+            // .unknown muncul waktu user menutup dialog "Sign in to your Apple Account"
+            // (belum login Apple Account di Settings). Itu bukan error yang perlu ditampilkan.
             throw AuthError.cancelled
         } catch {
             throw AuthError.unknown
@@ -57,7 +59,7 @@ private final class AppleAuthorizationDelegate: NSObject {
     }
 }
 
-extension AppleAuthorizationDelegate: @preconcurrency ASAuthorizationControllerDelegate {
+extension AppleAuthorizationDelegate: ASAuthorizationControllerDelegate {
     func authorizationController(
         controller: ASAuthorizationController,
         didCompleteWithAuthorization authorization: ASAuthorization
@@ -70,10 +72,15 @@ extension AppleAuthorizationDelegate: @preconcurrency ASAuthorizationControllerD
     }
 }
 
-extension AppleAuthorizationDelegate: @preconcurrency ASAuthorizationControllerPresentationContextProviding {
+extension AppleAuthorizationDelegate: ASAuthorizationControllerPresentationContextProviding {
     func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let activeScene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
-        return activeScene?.keyWindow ?? activeScene?.windows.first ?? ASPresentationAnchor()
+        if let window = activeScene?.keyWindow ?? activeScene?.windows.first {
+            return window
+        }
+        // Nggak ada scene sama sekali: seharusnya mustahil waktu user menekan tombol login
+        guard let activeScene else { preconditionFailure("No window scene to present Sign in with Apple") }
+        return UIWindow(windowScene: activeScene)
     }
 }

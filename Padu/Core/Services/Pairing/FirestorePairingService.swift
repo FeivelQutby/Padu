@@ -307,12 +307,16 @@ final class FirestorePairingService: PairingService {
                 continuation.finish()
                 return
             }
-            let registration = reference.addSnapshotListener { snapshot, error in
+            let registration = reference.addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
                 if let error {
                     continuation.finish(throwing: PairingError(firestoreError: error))
                     return
                 }
                 guard let snapshot else { return }
+                // "Nggak ada" menurut cache belum tentu benar (misalnya lagi offline), tunggu jawaban server
+                if !snapshot.exists, snapshot.metadata.isFromCache, !snapshot.metadata.hasPendingWrites {
+                    return
+                }
                 continuation.yield(map(snapshot))
             }
             let box = ListenerBox(registration)

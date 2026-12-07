@@ -1,5 +1,8 @@
 name: Padu
 include:
+  # Urutan penting: yang belakangan menimpa yang depan
+  - path: Config/defaults.yml
+    relativePaths: false
   - path: project.local.yml
     relativePaths: false
 
@@ -22,7 +25,10 @@ targets:
     platform: iOS
     scheme: {} # ditulis ke project, jadi nggak hilang waktu generate ulang
     sources:
-      - Padu # GoogleService-Info.plist must be inside this folder
+      - path: Padu
+        # Plist Firebase nggak disalin sebagai resource biasa, tapi lewat script di bawah
+        excludes:
+          - GoogleService-Info.plist
     dependencies:
       - package: Firebase
         product: FirebaseCore
@@ -40,28 +46,30 @@ targets:
           - Default
         # Ruang bersama dengan Share Extension, harus sama dengan AppGroup.id
         com.apple.security.application-groups:
-          - group.com.padu.dua
+          - group.$(PADU_BUNDLE_ID)
         # Link undangan https://padu-9ad8e.web.app/join/KODE langsung membuka app
         com.apple.developer.associated-domains:
           - applinks:padu-9ad8e.web.app
         # Login dipakai bareng Share Extension (harus sama dengan PaduKeychainGroup)
         keychain-access-groups:
-          - $(AppIdentifierPrefix)com.padu.dua.shared
+          - $(AppIdentifierPrefix)$(PADU_BUNDLE_ID).shared
     info:
       path: Padu/Info.plist
       properties:
         # Dibaca SharedKeychain.swift. Team ID diisi otomatis waktu build
-        PaduKeychainGroup: $(AppIdentifierPrefix)com.padu.dua.shared
+        PaduKeychainGroup: $(AppIdentifierPrefix)$(PADU_BUNDLE_ID).shared
+        # Dibaca AppGroup (PaymentStore.swift), harus sama dengan entitlement
+        PaduAppGroup: group.$(PADU_BUNDLE_ID)
         # Satu list saja: key yang dobel bakal saling timpa
         CFBundleURLTypes:
           # Link undangan pairing: padu://join/CODE
-          - CFBundleURLName: com.padu.dua
+          - CFBundleURLName: $(PADU_BUNDLE_ID)
             CFBundleURLSchemes:
               - padu
           # Google Sign-In: REVERSED_CLIENT_ID dari GoogleService-Info.plist
           - CFBundleURLName: GoogleSignIn
             CFBundleURLSchemes:
-              - com.googleusercontent.apps.1083745902092-go7tnks0hkg93tof1vbfnc5pdd5lnjqr
+              - $(PADU_GOOGLE_URL_SCHEME)
         UIAppFonts:
           - PlusJakartaSans-ExtraLight.ttf
           - PlusJakartaSans-ExtraLightItalic.ttf
@@ -78,13 +86,24 @@ targets:
           - PlusJakartaSans-ExtraBold.ttf
           - PlusJakartaSans-ExtraBoldItalic.ttf
         # Google Sign-In: values come from GoogleService-Info.plist
-        GIDClientID: 1083745902092-go7tnks0hkg93tof1vbfnc5pdd5lnjqr.apps.googleusercontent.com
+        GIDClientID: $(PADU_GOOGLE_CLIENT_ID)
+    postBuildScripts:
+      # Bundle ID yang beda butuh GoogleService-Info.plist yang beda (lihat Config/defaults.yml)
+      - name: Copy GoogleService-Info.plist
+        basedOnDependencyAnalysis: false
+        # Input dan output dideklarasikan supaya jalan di dalam sandbox script Xcode
+        inputFiles:
+          - $(SRCROOT)/$(PADU_FIREBASE_PLIST)
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+        script: |
+          cp "${SCRIPT_INPUT_FILE_0}" "${SCRIPT_OUTPUT_FILE_0}"
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        PRODUCT_BUNDLE_IDENTIFIER: com.padu.dua # must match the Bundle ID registered in Firebase
+        PRODUCT_BUNDLE_IDENTIFIER: $(PADU_BUNDLE_ID) # harus terdaftar di Firebase (lihat Config/defaults.yml)
         # Versi app dan extension harus sama
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: 1
@@ -101,8 +120,10 @@ targets:
       - Padu/Shared # kode dan warna yang dipakai bareng app
       - Padu/Fonts
       # Supaya extension bisa langsung kirim ke Firestore
-      - path: Padu/GoogleService-Info.plist
       - path: Padu/Core/Models/Pair.swift
+      - path: Padu/Core/Models/PartnerRole.swift
+      - path: Padu/Core/Models/ExpenseCategory.swift
+      - path: Padu/Core/Models/TransactionRecord.swift
       - path: Padu/Core/Services/Transactions/TransactionService.swift
       - path: Padu/Core/Services/Transactions/FirestoreTransactionService.swift
       - path: Padu/Core/Services/Device/ReceiptImageCompressor.swift
@@ -117,15 +138,17 @@ targets:
       path: ShareExtension/PaduShare.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.padu.dua
+          - group.$(PADU_BUNDLE_ID)
         # Login yang sama dengan app Padu
         keychain-access-groups:
-          - $(AppIdentifierPrefix)com.padu.dua.shared
+          - $(AppIdentifierPrefix)$(PADU_BUNDLE_ID).shared
     info:
       path: ShareExtension/Info.plist
       properties:
         CFBundleDisplayName: Padu
-        PaduKeychainGroup: $(AppIdentifierPrefix)com.padu.dua.shared
+        PaduKeychainGroup: $(AppIdentifierPrefix)$(PADU_BUNDLE_ID).shared
+        # Dibaca AppGroup (PaymentStore.swift), harus sama dengan entitlement
+        PaduAppGroup: group.$(PADU_BUNDLE_ID)
         UIUserInterfaceStyle: Light
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
@@ -149,9 +172,20 @@ targets:
           - PlusJakartaSans-BoldItalic.ttf
           - PlusJakartaSans-ExtraBold.ttf
           - PlusJakartaSans-ExtraBoldItalic.ttf
+    postBuildScripts:
+      # Bundle ID yang beda butuh GoogleService-Info.plist yang beda (lihat Config/defaults.yml)
+      - name: Copy GoogleService-Info.plist
+        basedOnDependencyAnalysis: false
+        # Input dan output dideklarasikan supaya jalan di dalam sandbox script Xcode
+        inputFiles:
+          - $(SRCROOT)/$(PADU_FIREBASE_PLIST)
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+        script: |
+          cp "${SCRIPT_INPUT_FILE_0}" "${SCRIPT_OUTPUT_FILE_0}"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.padu.dua.Share # harus diawali Bundle ID app
+        PRODUCT_BUNDLE_IDENTIFIER: $(PADU_BUNDLE_ID).Share # harus diawali Bundle ID app
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: 1
         TARGETED_DEVICE_FAMILY: "1,2"

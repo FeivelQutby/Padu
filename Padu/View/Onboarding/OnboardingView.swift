@@ -7,95 +7,161 @@
 
 import SwiftUI
 
+// Satu halaman sambutan. "Get started" membuka sheet sign in, dan begitu login berhasil
+// RootView pindah sendiri ke register.
 struct OnboardingView: View {
-    var onFinish: () -> Void
+    let signIn: SocialSignInViewModel
 
-    @State private var currentPage = 0
-
-    private let pages = OnboardingPage.all
-
-    private var isLastPage: Bool {
-        currentPage == pages.count - 1
-    }
+    @State private var isSigningIn = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            pager
+        ScrollView {
+            VStack(spacing: 0) {
+                header
+                    .padding(.top, 72)
 
-            // Dots dan tombol di luar pager supaya diam waktu halaman digeser
-            pageIndicator
-                .padding(.top, 16)
-                .padding(.horizontal, 16)
+                receiptCard
+                    .padding(.top, 56)
 
-            nextButton
-                .padding(.top, 36)
+                VStack(spacing: 28) {
+                    SampleRow(
+                        name: "Dimas", role: .husband, title: "Warung Contoh",
+                        caption: "Dimas · Essential · 12:15", amount: "-Rp85.000"
+                    )
+                    SampleRow(
+                        name: "Sari", role: .wife, title: "Salary",
+                        caption: "Sari · Income · 08:15", amount: "+Rp6.000.000"
+                    )
+                }
+                .padding(.top, 32)
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
+        }
+        // Cuma bisa digeser kalau layarnya kekecilan (misalnya iPhone SE)
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .bottom) {
+            PrimaryButton(title: "Get started") { isSigningIn = true }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 2)
-        }
-        .background(alignment: .bottom) {
-            bottomFade
         }
         .background {
             AppBackground()
         }
+        .sheet(isPresented: $isSigningIn) {
+            SignInSheet(signIn: signIn)
+        }
     }
 
-    private var pager: some View {
-        TabView(selection: $currentPage) {
-            ForEach(pages) { page in
-                OnboardingPageView(page: page)
-                    .ignoresSafeArea(edges: .top)
-                    .tag(page.id)
+    private var header: some View {
+        VStack(spacing: 16) {
+            Text("Record money,\n\(Text("together").foregroundStyle(Color(.brandAccentStrong)))\(Text("."))")
+                .font(.plusJakarta(40))
+                .foregroundStyle(Color(.textPrimary))
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+
+            Text("Share a payment from your bank app. Padu saves it for both of you.")
+                .font(.plusJakarta(16))
+                .foregroundStyle(Color(.textSecondary))
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    private var receiptCard: some View {
+        HStack(spacing: 16) {
+            WelcomeReceiptThumbnail()
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Receipt screenshot")
+                    .font(.plusJakarta(18, .bold))
+                    .foregroundStyle(Color(.textPrimary))
+
+                Text("Shared from your payment app. The photo is saved and your partner can view it.")
+                    .font(.plusJakarta(14))
+                    .foregroundStyle(Color(.textSecondary))
             }
         }
-        .tabViewStyle(.page(indexDisplayMode: .never))
-        .ignoresSafeArea(edges: .top)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.backgroundSurface), in: .rect(cornerRadius: 30))
+        .shadow(color: .black.opacity(0.08), radius: 16, y: 8)
+        .accessibilityElement(children: .combine)
     }
+}
 
-    private var bottomFade: some View {
-        LinearGradient(
-            stops: [
-                .init(color: Color(.background).opacity(0), location: 0),
-                .init(color: Color(.background).opacity(0.88), location: 0.28),
-                .init(color: Color(.background).opacity(0.95), location: 0.6),
-                .init(color: Color(.background), location: 1)
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .frame(height: 400)
-        // Sambungan warna solid sampai ke bawah home indicator
-        .overlay(alignment: .bottom) {
-            Color(.background)
-                .frame(height: 100)
-                .offset(y: 100)
-        }
-    }
+// Contoh catatan di halaman sambutan
+private struct SampleRow: View {
+    let name: String
+    let role: PartnerRole
+    let title: String
+    let caption: String
+    let amount: String
 
-    private var pageIndicator: some View {
-        HStack(spacing: 5) {
-            ForEach(pages) { page in
-                Capsule()
-                    .fill(Color(ColorResource.label).opacity(page.id == currentPage ? 1 : 0.2))
-                    .frame(width: page.id == currentPage ? 21 : 10, height: 4)
+    var body: some View {
+        HStack(alignment: .center, spacing: 13) {
+            PartnerAvatar(name: name, role: role, size: 38)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.plusJakarta(16, .semibold))
+                    .foregroundStyle(Color(.textPrimary))
+                Text(caption)
+                    .font(.plusJakarta(12))
+                    .foregroundStyle(Color(.textSecondary))
             }
-        }
-        .animation(.snappy, value: currentPage)
-        .accessibilityElement()
-        .accessibilityLabel("Page \(currentPage + 1) of \(pages.count)")
-    }
 
-    private var nextButton: some View {
-        PrimaryButton(title: isLastPage ? "Get started" : "Next") {
-            if isLastPage {
-                onFinish()
+            Spacer(minLength: 8)
+
+            Text(amount)
+                .font(.plusJakarta(16, .semibold))
+                .foregroundStyle(Color(.textPrimary))
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// Pakai gambar "receiptSample" dari Assets kalau sudah ada. Kalau belum, gambar sketsa struk.
+private struct WelcomeReceiptThumbnail: View {
+    var body: some View {
+        Group {
+            if UIImage(named: "receiptSample") != nil {
+                Image("receiptSample")
+                    .resizable()
+                    .scaledToFill()
             } else {
-                withAnimation { currentPage += 1 }
+                placeholder
+            }
+        }
+        .frame(width: 92, height: 150)
+        .clipShape(.rect(cornerRadius: 10))
+        .accessibilityHidden(true)
+    }
+
+    private var placeholder: some View {
+        ZStack {
+            Color(.backgroundField)
+
+            VStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 28))
+                    .foregroundStyle(Color(.textOnBrand), Color(.partnerHusband))
+                    .padding(.top, 14)
+
+                ForEach(0..<6, id: \.self) { index in
+                    Capsule()
+                        .fill(Color(.textSecondary).opacity(0.25))
+                        .frame(width: index.isMultiple(of: 2) ? 64 : 48, height: 4)
+                }
+
+                Spacer()
             }
         }
     }
 }
 
 #Preview {
-    OnboardingView(onFinish: {})
+    OnboardingView(signIn: AppContainer.live().makeSocialSignInViewModel())
 }

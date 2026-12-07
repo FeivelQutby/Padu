@@ -40,7 +40,7 @@ struct PartnerStatusCard: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 14) {
                 HStack(spacing: 8) {
-                    PartnerAvatar(name: pairing.userName, role: pairing.userRole, size: 48)
+                    PartnerAvatar(name: pairing.userName, role: pairing.userRole, size: 48, photoURL: pairing.userPhotoURL)
                     if isPaired {
                         PartnerAvatar(name: pairing.partnerName, role: pairing.partnerRole, size: 48)
                     }
@@ -49,10 +49,10 @@ struct PartnerStatusCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.plusJakarta(19, .bold))
-                        .foregroundStyle(Color(.onBrand))
+                        .foregroundStyle(Color(.textOnBrand))
                     Text(roles)
                         .font(.plusJakarta(13))
-                        .foregroundStyle(Color(.onBrand).opacity(0.75))
+                        .foregroundStyle(Color(.textOnBrand).opacity(0.75))
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -64,19 +64,19 @@ struct PartnerStatusCard: View {
 
             Text(message)
                 .font(.plusJakarta(13))
-                .foregroundStyle(Color(.onBrand).opacity(0.85))
+                .foregroundStyle(Color(.textOnBrand).opacity(0.85))
 
             if !isPaired {
                 Button(action: onInvite) {
                     Text("Invite partner")
                         .font(.plusJakarta(15, .bold))
-                        .foregroundStyle(Color(.onBrand))
+                        .foregroundStyle(Color(.textOnBrand))
                         .frame(maxWidth: .infinity)
                         .frame(height: 48)
-                        .background(Color(.brand), in: .capsule)
+                        .background(Color(.brandPrimary), in: .capsule)
                         .overlay {
                             Capsule()
-                                .strokeBorder(Color(.onBrand).opacity(0.1))
+                                .strokeBorder(Color(.textOnBrand).opacity(0.1))
                         }
                 }
                 .buttonStyle(.plain)
@@ -85,10 +85,10 @@ struct PartnerStatusCard: View {
         .padding(16)
         .background {
             ZStack {
-                Color(.brand)
+                Color(.brandPrimary)
                 // Semburat terang di kanan atas
                 RadialGradient(
-                    colors: [Color(.accentSoft).opacity(0.35), .clear],
+                    colors: [Color(.brandAccentSoft).opacity(0.35), .clear],
                     center: UnitPoint(x: 0.85, y: 0),
                     startRadius: 0,
                     endRadius: 220
@@ -102,15 +102,15 @@ struct PartnerStatusCard: View {
     private var statusBadge: some View {
         HStack(spacing: 5) {
             Circle()
-                .fill(Color(.accentSoft))
+                .fill(Color(.brandAccentSoft))
                 .frame(width: 7, height: 7)
             Text(isPaired ? "Paired" : "Not paired")
         }
         .font(.plusJakarta(11, .medium))
-        .foregroundStyle(Color(.onBrand))
+        .foregroundStyle(Color(.textOnBrand))
         .padding(.horizontal, 10)
         .frame(height: 22)
-        .background(Color(.onBrand).opacity(0.2), in: .capsule)
+        .background(Color(.textOnBrand).opacity(0.2), in: .capsule)
         .fixedSize()
     }
 }

@@ -20,12 +20,12 @@ struct CategoriesCard: View {
 
             Text("Choose one when you save a receipt.")
                 .font(.plusJakarta(13))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
                 .padding(.horizontal, 18)
         }
         .padding(.vertical, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.surface))
+        .background(Color(.backgroundSurface))
         .clipShape(.rect(cornerRadius: 30))
     }
 }
@@ -33,5 +33,5 @@ struct CategoriesCard: View {
 #Preview {
     CategoriesCard()
         .padding()
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
 }

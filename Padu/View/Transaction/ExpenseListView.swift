@@ -50,7 +50,7 @@ struct ExpenseListView: View {
                 if records.isEmpty {
                     Text("No expenses yet.")
                         .font(.plusJakarta(15))
-                        .foregroundStyle(Color(.labelSecondary))
+                        .foregroundStyle(Color(.textSecondary))
                         .padding(.top, 40)
                 }
 
@@ -65,7 +65,7 @@ struct ExpenseListView: View {
             .padding(16)
         }
         .scrollIndicators(.hidden)
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)

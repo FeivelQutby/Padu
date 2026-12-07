@@ -28,7 +28,7 @@ struct ShareRootView: View {
                 content
                     .presentationDetents([.height(height)])
                     .presentationDragIndicator(.visible)
-                    .presentationBackground(Color(.background))
+                    .presentationBackground(Color(.backgroundScreen))
                     .preferredColorScheme(.light)
             }
     }
@@ -89,10 +89,10 @@ struct ShareRootView: View {
             Spacer()
             Text(title)
                 .font(.plusJakarta(22, .bold))
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
             Text(detail)
                 .font(.plusJakarta(14))
-                .foregroundStyle(Color(.labelSecondary))
+                .foregroundStyle(Color(.textSecondary))
                 .padding(.horizontal, 32)
             Spacer()
             PrimaryButton(title: "Close", action: close)
@@ -100,7 +100,7 @@ struct ShareRootView: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        .background(Color(.background))
+        .background(Color(.backgroundScreen))
         .onAppear { height = 310 }
     }
 }

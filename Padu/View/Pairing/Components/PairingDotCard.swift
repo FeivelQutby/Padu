@@ -35,16 +35,16 @@ struct PairingDotCard: View {
                 if isLinked {
                     Image(systemName: "link")
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Color(.brand))
+                        .foregroundStyle(Color(.brandPrimary))
                         .frame(width: 34, height: 34)
-                        .background(Color(.accentSoft), in: .circle)
+                        .background(Color(.brandAccentSoft), in: .circle)
                         .position(x: size.width / 2, y: size.height / 2)
                         .accessibilityHidden(true)
                 }
             }
         }
         .frame(height: 232)
-        .background(Color(.field))
+        .background(Color(.backgroundField))
         .clipShape(.rect(cornerRadius: 28))
     }
 
@@ -72,7 +72,7 @@ struct PairingDotCard: View {
                         width: diameter,
                         height: diameter
                     )
-                    context.fill(Path(ellipseIn: dot), with: .color(Color(.brand)))
+                    context.fill(Path(ellipseIn: dot), with: .color(Color(.brandPrimary)))
                 }
             }
         }

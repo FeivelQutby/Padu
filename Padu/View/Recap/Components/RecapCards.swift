@@ -12,8 +12,8 @@ struct RecapCardTitle: View {
 
     var body: some View {
         Text(title)
-            .font(.system(size: 22, weight: .bold))
-            .foregroundStyle(Color(ColorResource.label))
+            .font(.plusJakarta(20, .bold))
+            .foregroundStyle(Color(ColorResource.textPrimary))
             .accessibilityAddTraits(.isHeader)
     }
 }
@@ -23,7 +23,7 @@ private extension View {
         self
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.surface), in: .rect(cornerRadius: cornerRadius))
+            .background(Color(.backgroundSurface), in: .rect(cornerRadius: cornerRadius))
     }
 }
 
@@ -41,33 +41,32 @@ struct CategorySpendCard: View {
                     VStack(spacing: 2) {
                         Text(TransactionRecord.rupiah(recap.total))
                             .font(.plusJakarta(16, .semibold))
-                            .foregroundStyle(Color(ColorResource.label))
+                            .foregroundStyle(Color(ColorResource.textPrimary))
                         Text("TOTAL")
                             .font(.plusJakarta(11, .medium))
-                            .foregroundStyle(Color(.labelSecondary))
+                            .foregroundStyle(Color(.textSecondary))
                     }
                 }
                 .frame(maxWidth: .infinity)
 
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 ForEach(recap.categories) { item in
+                    // Kategori terbesar diberi pil gelap
+                    let isTop = item.amount > 0 && item.amount == recap.categories.map(\.amount).max()
+
                     HStack(spacing: 10) {
-                        Circle()
-                            .fill(RecapPalette.color(for: item.category))
-                            .frame(width: 10, height: 10)
                         Text(item.category.rawValue)
-                            .font(.plusJakarta(16))
+                            .font(.plusJakarta(15))
                         Spacer()
                         Text(TransactionRecord.rupiah(item.amount))
-                            .font(.plusJakarta(16, .semibold))
+                            .font(.plusJakarta(15, .semibold))
                         Text("\(item.percent)%")
                             .font(.plusJakarta(11, .medium))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(RecapPalette.color(for: item.category).opacity(0.18),
-                                        in: .rect(cornerRadius: 10))
+                            .foregroundStyle(isTop ? Color(.textOnBrand) : Color(ColorResource.textPrimary))
+                            .frame(width: 40, height: 20)
+                            .background(isTop ? Color(.brandPrimary) : Color(.backgroundScreen), in: .capsule)
                     }
-                    .foregroundStyle(Color(ColorResource.label))
+                    .foregroundStyle(Color(ColorResource.textPrimary))
                     .accessibilityElement(children: .combine)
                 }
             }
@@ -95,7 +94,7 @@ struct CategoryRing: View {
             }
             for index in 0..<innerCount {
                 drawDot(in: &context, center: center, radius: outerRadius - 18, index: index,
-                        count: innerCount, size: 4, color: Color(.labelSecondary).opacity(0.2))
+                        count: innerCount, size: 4, color: Color(.textSecondary).opacity(0.2))
             }
         }
         .frame(width: 176, height: 176)
@@ -120,7 +119,7 @@ struct CategoryRing: View {
     // Bagi 50 titik sesuai porsi, sisanya ke kategori terbesar supaya totalnya pas
     private func dotColors() -> [Color] {
         let total = categories.reduce(0) { $0 + $1.amount }
-        guard total > 0 else { return Array(repeating: Color(.field), count: outerCount) }
+        guard total > 0 else { return Array(repeating: Color(.backgroundField), count: outerCount) }
 
         var counts = categories.map { Int((Double($0.amount) / Double(total) * Double(outerCount)).rounded()) }
         if let largest = categories.indices.max(by: { categories[$0].amount < categories[$1].amount }) {
@@ -132,7 +131,7 @@ struct CategoryRing: View {
             colors += Array(repeating: RecapPalette.color(for: item.category), count: count)
         }
         return Array(colors.prefix(outerCount))
-            + Array(repeating: Color(.field), count: max(outerCount - colors.count, 0))
+            + Array(repeating: Color(.backgroundField), count: max(outerCount - colors.count, 0))
     }
 }
 
@@ -159,15 +158,16 @@ struct WhoPaidCard: View {
             DotGrid(
                 rows: 2,
                 fraction: husbandShare,
-                filled: RecapPalette.color(for: .husband),
-                empty: RecapPalette.color(for: .wife),
-                spacing: 5.8
+                filled: PartnerRole.husband.color,
+                empty: PartnerRole.wife.color,
+                dot: 4,
+                spacing: 3
             )
 
             ForEach(recap.payers) { payer in
                 HStack(spacing: 10) {
                     Circle()
-                        .fill(RecapPalette.color(for: payer.role))
+                        .fill(payer.role.color)
                         .frame(width: 10, height: 10)
                     Text("\(name(for: payer.role)) · \(payer.percent)%")
                         .font(.plusJakarta(16))
@@ -175,7 +175,7 @@ struct WhoPaidCard: View {
                     Text(TransactionRecord.rupiah(payer.amount))
                         .font(.plusJakarta(16, .semibold))
                 }
-                .foregroundStyle(Color(ColorResource.label))
+                .foregroundStyle(Color(ColorResource.textPrimary))
                 .accessibilityElement(children: .combine)
             }
         }
@@ -198,18 +198,18 @@ struct TopPayeesCard: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(payee.title)
                                 .font(.plusJakarta(16, .semibold))
-                                .foregroundStyle(Color(ColorResource.label))
+                                .foregroundStyle(Color(ColorResource.textPrimary))
                             Text(payee.count == 1 ? "1 expense" : "\(payee.count) expenses")
                                 .font(.plusJakarta(13))
-                                .foregroundStyle(Color(.labelSecondary))
+                                .foregroundStyle(Color(.textSecondary))
                         }
                         Spacer()
                         Text(TransactionRecord.rupiah(payee.amount))
                             .font(.plusJakarta(16, .semibold))
-                            .foregroundStyle(Color(ColorResource.label))
+                            .foregroundStyle(Color(ColorResource.textPrimary))
                         Image(systemName: "chevron.right")
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(Color(.labelSecondary))
+                            .foregroundStyle(Color(.textSecondary))
                             .frame(width: 16, height: 16)
                     }
                     .contentShape(.rect)

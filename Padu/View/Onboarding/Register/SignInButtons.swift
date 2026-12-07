@@ -31,20 +31,20 @@ struct SignInButtons: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 20, height: 20),
-                foreground: Color(.brand),
-                stroke: Color(.brand),
+                foreground: Color(.brandPrimary),
+                stroke: Color(.brandPrimary),
                 action: onGoogle
             )
 
             if isLoading {
                 ProgressView()
-                    .tint(Color(.brand))
+                    .tint(Color(.brandPrimary))
             }
 
             if let errorMessage {
                 Text(errorMessage)
                     .font(.plusJakarta(13, .medium))
-                    .foregroundStyle(Color(.error))
+                    .foregroundStyle(Color(.statusError))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 12)
             }
@@ -52,8 +52,8 @@ struct SignInButtons: View {
             // Link ke halaman di Firebase Hosting (lihat AppLinks)
             Text(legalText)
                 .font(.plusJakarta(13))
-                .foregroundStyle(Color(.labelSecondary))
-                .tint(Color(.brand))
+                .foregroundStyle(Color(.textSecondary))
+                .tint(Color(.brandPrimary))
                 .multilineTextAlignment(.center)
                 .padding(.top, 4)
                 .padding(.horizontal, 12)
