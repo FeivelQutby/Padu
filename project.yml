@@ -56,6 +56,11 @@ targets:
     info:
       path: Padu/Info.plist
       properties:
+        # Tanpa ini XcodeGen nulis "1.0" dan "1" mentah, jadi nomor di settings nggak kepakai
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Cuma pakai HTTPS bawaan, jadi App Store Connect nggak nanya soal enkripsi tiap upload
+        ITSAppUsesNonExemptEncryption: false
         # Dibaca SharedKeychain.swift. Team ID diisi otomatis waktu build
         PaduKeychainGroup: $(AppIdentifierPrefix)$(PADU_BUNDLE_ID).shared
         # Dibaca AppGroup (PaymentStore.swift), harus sama dengan entitlement
@@ -106,10 +111,10 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: $(PADU_BUNDLE_ID) # harus terdaftar di Firebase (lihat Config/defaults.yml)
         # Versi app dan extension harus sama
         MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: 1
+        CURRENT_PROJECT_VERSION: 3
+        TARGETED_DEVICE_FAMILY: "1" # iPhone saja
 
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
 
   PaduShare:
     type: app-extension
@@ -145,6 +150,9 @@ targets:
     info:
       path: ShareExtension/Info.plist
       properties:
+        # Tanpa ini XcodeGen nulis "1.0" dan "1" mentah, jadi nomor di settings nggak kepakai
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDisplayName: Padu
         PaduKeychainGroup: $(AppIdentifierPrefix)$(PADU_BUNDLE_ID).shared
         # Dibaca AppGroup (PaymentStore.swift), harus sama dengan entitlement
@@ -187,5 +195,5 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(PADU_BUNDLE_ID).Share # harus diawali Bundle ID app
         MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: 1
-        TARGETED_DEVICE_FAMILY: "1,2"
+        CURRENT_PROJECT_VERSION: 3
+        TARGETED_DEVICE_FAMILY: "1" # iPhone saja

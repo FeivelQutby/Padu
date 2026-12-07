@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["S63975AHT7.com.padu.dua"],
+        "appIDs": ["S63975AHT7.com.padu.dua", "3GQRS52F9C.com.padu.Padu"],
         "components": [
           {
             "/": "/join/*",
