@@ -48,13 +48,14 @@ struct RecapView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    Text("Monthly Recap")
-                        .font(.plusJakarta(17, .bold))
-                        .foregroundStyle(Color(ColorResource.textPrimary))
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 12)
+                    header
 
-                    MonthStrip(months: months, currentMonth: currentMonth, selection: $selectedMonth)
+                    VStack(spacing: 12) {
+                        Divider()
+                        MonthStrip(months: months, currentMonth: currentMonth, selection: $selectedMonth,
+                                   husbandShare: husbandShare(in:))
+                        Divider()
+                    }
 
                     if recap.isEmpty {
                         RecapEmptyView()
@@ -81,10 +82,32 @@ struct RecapView: View {
         }
     }
 
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Monthly Recap")
+                .font(.plusJakarta(32))
+                .foregroundStyle(Color(ColorResource.textPrimary))
+                .accessibilityAddTraits(.isHeader)
+
+            Text("How your month went, together.")
+                .font(.plusJakarta(13))
+                .foregroundStyle(Color(.textSecondary))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+    }
+
+    private func husbandShare(in month: Date) -> Double? {
+        let recap = MonthlyRecap(records: transactions.records, month: month, combinedIncome: 0)
+        guard recap.total > 0 else { return nil }
+        let husband = recap.payers.first { $0.role == .husband }?.amount ?? 0
+        return Double(husband) / Double(recap.total)
+    }
+
     private var content: some View {
         VStack(spacing: 24) {
             RecapExpensesCard(recap: recap)
-            RecapIncomeCard(pairing: pairing)
             CategorySpendCard(recap: recap)
             WhoPaidCard(recap: recap, pairing: pairing)
             TopPayeesCard(recap: recap)

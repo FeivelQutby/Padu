@@ -6,7 +6,7 @@
 import SwiftUI
 
 // Barisan titik yang terisi dari kiri, dipakai di kartu Recap.
-// Satu baris untuk pembagian income, beberapa baris untuk total pengeluaran.
+// Dipakai di "Who paid" untuk pembagian suami dan istri.
 struct DotGrid: View {
     var rows = 1
     /// 0...1, porsi titik yang diberi `filled`
@@ -35,10 +35,6 @@ struct DotGrid: View {
 }
 
 #Preview {
-    VStack(spacing: 20) {
-        DotGrid(rows: 4, fraction: 0.57, filled: .white, empty: .white.opacity(0.15))
-        DotGrid(fraction: 0.6, filled: .white, empty: RecapPalette.incomePartnerDot)
-    }
-    .padding()
-    .background(Color(.brandPrimary))
+    DotGrid(rows: 2, fraction: 0.6, filled: PartnerRole.husband.color, empty: PartnerRole.wife.color, dot: 4, spacing: 3)
+        .padding()
 }

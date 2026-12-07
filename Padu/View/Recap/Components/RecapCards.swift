@@ -12,7 +12,7 @@ struct RecapCardTitle: View {
 
     var body: some View {
         Text(title)
-            .font(.system(size: 22, weight: .bold))
+            .font(.plusJakarta(20, .bold))
             .foregroundStyle(Color(ColorResource.textPrimary))
             .accessibilityAddTraits(.isHeader)
     }
@@ -49,23 +49,22 @@ struct CategorySpendCard: View {
                 }
                 .frame(maxWidth: .infinity)
 
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 ForEach(recap.categories) { item in
+                    // Kategori terbesar diberi pil gelap
+                    let isTop = item.amount > 0 && item.amount == recap.categories.map(\.amount).max()
+
                     HStack(spacing: 10) {
-                        Circle()
-                            .fill(RecapPalette.color(for: item.category))
-                            .frame(width: 10, height: 10)
                         Text(item.category.rawValue)
-                            .font(.plusJakarta(16))
+                            .font(.plusJakarta(15))
                         Spacer()
                         Text(TransactionRecord.rupiah(item.amount))
-                            .font(.plusJakarta(16, .semibold))
+                            .font(.plusJakarta(15, .semibold))
                         Text("\(item.percent)%")
                             .font(.plusJakarta(11, .medium))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(RecapPalette.color(for: item.category).opacity(0.18),
-                                        in: .rect(cornerRadius: 10))
+                            .foregroundStyle(isTop ? Color(.textOnBrand) : Color(ColorResource.textPrimary))
+                            .frame(width: 40, height: 20)
+                            .background(isTop ? Color(.brandPrimary) : Color(.backgroundScreen), in: .capsule)
                     }
                     .foregroundStyle(Color(ColorResource.textPrimary))
                     .accessibilityElement(children: .combine)
@@ -159,15 +158,16 @@ struct WhoPaidCard: View {
             DotGrid(
                 rows: 2,
                 fraction: husbandShare,
-                filled: RecapPalette.color(for: .husband),
-                empty: RecapPalette.color(for: .wife),
-                spacing: 5.8
+                filled: PartnerRole.husband.color,
+                empty: PartnerRole.wife.color,
+                dot: 4,
+                spacing: 3
             )
 
             ForEach(recap.payers) { payer in
                 HStack(spacing: 10) {
                     Circle()
-                        .fill(RecapPalette.color(for: payer.role))
+                        .fill(payer.role.color)
                         .frame(width: 10, height: 10)
                     Text("\(name(for: payer.role)) · \(payer.percent)%")
                         .font(.plusJakarta(16))
